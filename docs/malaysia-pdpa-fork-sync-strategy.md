@@ -60,6 +60,8 @@ Use this only after the current release is complete or intentionally cancelled:
 
 ```sh
 git status --short
+git remote get-url upstream >/dev/null 2>&1 \
+  || git remote add upstream https://github.com/getprobo/probo.git
 git fetch origin
 git fetch upstream
 git switch -c codex/sync-upstream-YYYYMMDD origin/main
@@ -80,17 +82,20 @@ source files first in this order:
 Required generation and validation after resolution:
 
 ```sh
-make relay
 npm --workspace @probo/emails run build
-go generate ./pkg/server/api/console/v1
+make relay
+go generate ./pkg/server/api/connect/v1
 go generate ./pkg/server/api/mcp/v1
-git diff --exit-code -- apps/console/src/__generated__ \
-  pkg/server/api/console/v1 pkg/server/api/mcp/v1
+go generate ./pkg/server/api/console/v1
+go generate ./pkg/server/api/complianceportal/v1
+git diff --exit-code
 go test ./pkg/malaysiapdpa ./pkg/coredata ./pkg/probo
 go test ./pkg/server/api/console/v1/types ./pkg/server/api/mcp/v1/types
 go test ./pkg/server/api/console/v1 ./pkg/server/api/mcp/v1 -run '^$'
 npm --workspace @probo/console run check
 NODE_ENV=production npm --workspace @probo/console run build
+npm --workspace @probo/compliance-portal run check
+NODE_ENV=production npm --workspace @probo/compliance-portal run build
 git diff --check
 ```
 

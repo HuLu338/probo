@@ -91,7 +91,7 @@
     "commissionerConfirmationPending": "Commissioner confirmation pending",
     "phasedInformationDecision": "Phased supplemental information",
     "phasedInformationRequired": "Supplement required",
-    "phasedInformationNotRequired": "Complete initial filing",
+    "phasedInformationNotRequired": "No supplement required",
     "phasedInformationReference": "Supplemental submission reference",
     "phasedInformationEvidence": "Supplemental submission evidence",
     "dataSubjectsEvidence": "Data-subject notification evidence",

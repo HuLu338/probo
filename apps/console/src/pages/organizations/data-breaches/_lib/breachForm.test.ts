@@ -68,11 +68,16 @@ function validValues(): BreachFormValues {
 
 describe("Malaysia PDPA breach phased-information form", () => {
   it("keeps the phased-information decision independent from Commissioner confirmation", () => {
-    const result = createBreachFormSchema(t).safeParse(validValues());
+    const values = validValues();
+    values.commissionerConfirmationReceivedAt = "2026-08-25T11:00";
+    values.commissionerConfirmationReference = "DBN-42-CONFIRM";
+    const result = createBreachFormSchema(t).safeParse(values);
 
     expect(result.success).toBe(true);
     if (result.success) {
       expect(breachValuesToMutationFields(result.data)).toMatchObject({
+        commissionerConfirmationReceivedAt: new Date("2026-08-25T11:00").toISOString(),
+        commissionerConfirmationReference: "DBN-42-CONFIRM",
         phasedInformationRequired: false,
         phasedInformationSubmittedAt: null,
         phasedInformationSubmissionReference: null,
@@ -94,6 +99,7 @@ describe("Malaysia PDPA breach phased-information form", () => {
     if (result.success) {
       expect(breachValuesToMutationFields(result.data)).toMatchObject({
         phasedInformationRequired: true,
+        phasedInformationSubmittedAt: new Date("2026-08-26T10:00").toISOString(),
         phasedInformationSubmissionReference: "DBN-42-SUPPLEMENT",
         phasedInformationSubmissionEvidence: "Submission receipt 42",
       });

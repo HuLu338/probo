@@ -152,6 +152,7 @@ func TestMCP_MalaysiaPDPABreach_Lifecycle(t *testing.T) {
 	assert.False(t, updateResult.Incident.CommissionerConfirmationPending)
 	assert.False(t, updateResult.Incident.PhasedInformationOverdue)
 	require.NotNil(t, updateResult.Incident.PhasedInformationSubmittedAt)
+	assert.Equal(t, commissionerNotifiedAt.Add(30*24*time.Hour), *updateResult.Incident.PhasedInformationSubmittedAt)
 
 	var transitionResult struct {
 		Incident incident `json:"incident"`

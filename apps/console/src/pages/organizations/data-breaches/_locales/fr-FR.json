@@ -91,7 +91,7 @@
     "commissionerConfirmationPending": "Confirmation du Commissaire en attente",
     "phasedInformationDecision": "Informations complémentaires par étapes",
     "phasedInformationRequired": "Complément requis",
-    "phasedInformationNotRequired": "Dépôt initial complet",
+    "phasedInformationNotRequired": "Aucun complément requis",
     "phasedInformationReference": "Référence du dépôt complémentaire",
     "phasedInformationEvidence": "Preuve du dépôt complémentaire",
     "dataSubjectsEvidence": "Preuve de notification des personnes",

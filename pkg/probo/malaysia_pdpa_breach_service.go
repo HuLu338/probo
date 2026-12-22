@@ -414,6 +414,8 @@ func (s *MalaysiaPDPABreachService) Update(
 			return err
 		}
 
+		previous := *incident
+
 		mergeMalaysiaPDPABreachUpdate(incident, req)
 
 		assessment, err := assessMalaysiaPDPABreach(
@@ -440,7 +442,7 @@ func (s *MalaysiaPDPABreachService) Update(
 		incident.RuleSource = malaysiapdpa.BreachNotificationRuleSource
 		incident.UpdatedAt = incident.AssessedAt
 
-		if err := validateUpdatedMalaysiaPDPABreachIncident(incident); err != nil {
+		if err := validateUpdatedMalaysiaPDPABreachIncident(&previous, incident); err != nil {
 			return err
 		}
 
@@ -758,16 +760,49 @@ func applyMalaysiaPDPABreachAssessment(incident *coredata.MalaysiaPDPABreachInci
 	}
 }
 
-func validateUpdatedMalaysiaPDPABreachIncident(incident *coredata.MalaysiaPDPABreachIncident) error {
+func validateUpdatedMalaysiaPDPABreachIncident(
+	previous *coredata.MalaysiaPDPABreachIncident,
+	incident *coredata.MalaysiaPDPABreachIncident,
+) error {
 	if err := validateMalaysiaPDPABreachIncident(incident); err != nil {
 		return err
 	}
 
-	if incident.Status == coredata.MalaysiaPDPABreachStatusClosed {
-		return validateMalaysiaPDPABreachClosure(incident)
+	if incident.Status != coredata.MalaysiaPDPABreachStatusClosed {
+		return nil
 	}
 
-	return nil
+	if err := validateMalaysiaPDPABreachClosure(incident); err != nil {
+		return err
+	}
+
+	if previous == nil || previous.Status != coredata.MalaysiaPDPABreachStatusClosed {
+		return nil
+	}
+
+	v := validator.New()
+
+	if previous.CommissionerNotifiedAt != nil && incident.CommissionerNotifiedAt == nil {
+		addMalaysiaPDPABreachValidationError(v, incident.CommissionerNotifiedAt, "commissioner_notified_at", "cannot be cleared while the incident is closed")
+	}
+
+	if previous.CommissionerConfirmationReceivedAt != nil && (incident.CommissionerConfirmationReceivedAt == nil || isBlank(incident.CommissionerConfirmationReference)) {
+		addMalaysiaPDPABreachValidationError(v, incident.CommissionerConfirmationReceivedAt, "commissioner_confirmation_received_at", "cannot be cleared while the incident is closed")
+	}
+
+	if previous.PhasedInformationRequired && !incident.PhasedInformationRequired {
+		addMalaysiaPDPABreachValidationError(v, incident.PhasedInformationRequired, "phased_information_required", "cannot be disabled while the incident is closed")
+	}
+
+	if previous.PhasedInformationSubmittedAt != nil && (incident.PhasedInformationSubmittedAt == nil || isBlank(incident.PhasedInformationSubmissionReference) || isBlank(incident.PhasedInformationSubmissionEvidence)) {
+		addMalaysiaPDPABreachValidationError(v, incident.PhasedInformationSubmittedAt, "phased_information_submitted_at", "cannot be cleared while the incident is closed")
+	}
+
+	if previous.DataSubjectsNotifiedAt != nil && (incident.DataSubjectsNotifiedAt == nil || isBlank(incident.DataSubjectsNotificationEvidence)) {
+		addMalaysiaPDPABreachValidationError(v, incident.DataSubjectsNotifiedAt, "data_subjects_notified_at", "cannot be cleared while the incident is closed")
+	}
+
+	return v.Error()
 }
 
 func validateMalaysiaPDPABreachIncident(incident *coredata.MalaysiaPDPABreachIncident) error {

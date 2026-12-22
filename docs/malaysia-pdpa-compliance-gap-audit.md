@@ -2,8 +2,9 @@
 
 ## Document status
 
-- Audit date: 2026-08-25
-- Code baseline: `ea05eae9a748fe0690bf97ca029a5f9a8a7aa769`
+- Audit date: 2026-08-25 (updated for 2026-12-22 internal-pilot candidate)
+- Code baseline: fork `main` base `ea05eae9a748fe0690bf97ca029a5f9a8a7aa769` plus
+  the `codex/malaysia-pdpa-internal-pilot` remediation candidate
 - Repository: `HuLu338/probo`, branch `main`
 - Scope: the Malaysia-specific DPO, breach, transfer, DPIA-screening, scanner,
   Console, GraphQL, MCP, CLI, and n8n implementation
@@ -238,7 +239,7 @@ Not allowed:
 - [Appointment of dates of coming into operation](https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2024/12/PENETAPAN-TARIKH-PERMULAAN-KUAT-KUASA.pdf)
 - [DPO appointment guideline](https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_DPO_ENG.pdf)
 - [Data breach notification guideline](https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_DBN_ENG.pdf)
-- [Cross-border transfer guideline](https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_CBPDT_EN.pdf)
+- [Cross-border transfer guideline](https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_CBPDT_EN-1.pdf)
 - [DPIA guideline](https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2026/04/Data-Protection-Impact-Assessment-Guideline-DPIA.pdf)
 - [Data-controller registration guidance](https://www.pdp.gov.my/ppdpv1/en/registration-of-data-controller/)
 - [Commissioner's Circular No. 1/2026 landing page](https://www.pdp.gov.my/ppdpv1/en/akta/personal-data-protection-commissioners-circular-no-1-2026-registration-of-data-controllers/)

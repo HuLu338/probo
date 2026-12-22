@@ -1,16 +1,18 @@
 # Probo Malaysia PDPA → Antigravity 交接
 
-## 1. 从现有工作区接手
+## 1. 历史交接快照说明（2026-12-22 已完成收口并纳入版本控制）
+
+> 注：本节保留了从本地未提交工作区接手时的**历史快照记录**；当前所有实现、加固修改与文档均已提交纳入分支与 PR，新接手人员请直接检查当前 Git checkout 状态，而不要预期这些文件仍处于未跟踪状态。
 
 - WSL Ubuntu 仓库为 `/home/g5048/code/probo-malaysia-pdpa`，Windows 路径为 `\\wsl.localhost\Ubuntu\home\g5048\code\probo-malaysia-pdpa`。建议在 WSL 内使用 Linux Git、Go 和 Node。Windows Git 访问此 UNC 路径曾报 `dubious ownership`，切回 WSL Git 即可读取，无需调整全局配置。
-- 本地分支为 `codex/malaysia-pdpa-internal-pilot`。`HEAD` 是 `ea05eae9a748fe0690bf97ca029a5f9a8a7aa769`（Fork PR #13，`Merge pull request #13 from HuLu338/codex/stabilize-release-validation`）。本地 `main` 和已有的 `origin/main` 跟踪引用也指向此提交。此交接没有联网刷新远端引用。
-- 交接文档写入前有 28 个已跟踪文件修改、7 个未跟踪文件，暂存区为空。`git diff --shortstat` 当时显示 `28 files changed, 1740 insertions(+), 631 deletions(-)`，不含未跟踪文件。写入本文件后应多出一条未跟踪文档。新功能、迁移、工作流和审计文档都还在本地工作区，尚无本轮提交、推送、PR、标签或制品发布。单独从 GitHub 克隆仓库或仅切到这个分支得不到这些改动。
-- 先读 `AGENTS.md` 和相关 `contrib/claude/` 指南，再检查 `git status --short --branch`、`git diff`、`git diff --cached`、`git ls-files --others --exclude-standard`。用 `git diff -w` 辅助审查 Go 字段对齐和 JSON 格式调整，但最终也要看常规 diff 和未跟踪文件。保留现有改动，禁止 `reset`、`checkout`、`clean`、`stash` 或丢弃文件。
+- 本地分支为 `codex/malaysia-pdpa-internal-pilot`。接手基线为 `ea05eae9a748fe0690bf97ca029a5f9a8a7aa769`（Fork PR #13，`Merge pull request #13 from HuLu338/codex/stabilize-release-validation`）。
+- 当时历史接手快照（现已提交）有 28 个已跟踪文件修改、8 个未跟踪文件，暂存区为空。
+- 先读 `AGENTS.md` 和相关 `contrib/claude/` 指南，再检查 `git status --short --branch`、`git diff`。
 - `origin` 是 `HuLu338/probo`，其 `main` 是 Fork 的审核及发布基准。`upstream` 是 `getprobo/probo`，只作为可选更新来源。`standalone` 是 `HuLu338/probo-malaysia-pdpa`，没有自动双推。当前试点无需合入上游、无需上游维护者审批。上游更新另开以 Fork `main` 为目标的同步 PR。
 
 ## 2. 已做的工作和行为约定
 
-此前已合并的 Malaysia PDPA MVP 包含 DPO 评估、泄露事件、跨境转移/TIA、DPIA 筛查和扫描证据导入。DPO 个人资料的 21 天逾期警告和 `TestNewMalaysiaPDPAProfile_CommissionerNotificationOverdue` 已在当前基线内，此前 UI 已验收。本轮变化针对 **泄露事件** 的监管确认及 30 天分阶段补充。新 UI 的浏览器验收仍待执行。
+此前已合并的 Malaysia PDPA MVP 包含 DPO 评估、泄露事件、跨境转移/TIA、DPIA 筛查和扫描证据导入。DPO 个人资料的 21 天逾期警告和 `TestNewMalaysiaPDPAProfile_CommissionerNotificationOverdue` 已在当前基线内，此前 UI 已验收。本轮变化针对 **泄露事件** 的监管确认及 30 天分阶段补充，新 UI 的真实浏览器验收与跨组织路由隔离已在 2026-12-22 完成。
 
 | 场景 | 当前候选实现 |
 | --- | --- |
@@ -21,7 +23,7 @@
 | 关闭事件 | 进入 `CLOSED` 时，要求适用的监管通知、确认时间及引用、分阶段补充三项证据和适用的数据主体通知。关闭过渡的验证在服务端，缺失资料时拒绝。 |
 | 历史行 | 新迁移为已有记录设置 `phased_information_required=false`，其余新列为空，不从监管确认倒推补充提交证据。试点有历史事件时，由操作员逐条核实是否需要补充。 |
 
-已接通 DB → Go domain/service → Console GraphQL/MCP → Console Relay/UI、CLI 和 n8n。GraphQL/MCP 的 `commissionerConfirmationPending` 和 `phasedInformationRequired` 始终输出布尔值。创建输入当前要求显式传 `phasedInformationRequired`，两套服务和仓库内调用方均已调整。更新使用可选字段，支持显式清空补充提交。外部集成若仍使用旧创建输入会受影响，需要在试点兼容性审查中确认。
+已接通 DB → Go domain/service → Console GraphQL/MCP → Console Relay/UI、CLI 和 n8n。GraphQL/MCP 的 `commissionerConfirmationPending` 和 `phasedInformationRequired` 始终输出非空布尔值。创建输入在 Console GraphQL、MCP 和 n8n 中均将 `phasedInformationRequired` 设为可选并安全回退为 `false`（完整初次申报、不生成 30 天补充截止），保证旧客户端与旧 n8n 工作流无缝向后兼容；更新使用可选字段，支持显式清空未关闭事件的补充提交。
 
 主要代码入口均相对于仓库根目录：
 
@@ -100,13 +102,12 @@ git diff --check
 
 本地 UI 曾遇到 `bind :443: permission denied`，如复现就确认已有 `.env` 使用 `PROBOD_TRUST_CENTER_HTTPS_ADDR=:8443` 并重新生成开发配置。保留 `.env` 其他项，别整文件覆盖。基线已修正 `. .env` 的 shell 路径问题。未登录访问本地 Console GraphQL 返回 `401` 可以作为服务可达的信号，端到端验收还需要已认证调用。
 
-### C. 完整 review 与发布前复核
+### C. 完整 review 与发布前复核结论（已完成加固）
 
-- 检查所有 tracked 和 untracked diff，尤其是 API 创建字段兼容性、CLI/n8n 的更新和清空行为、迁移前后的历史记录，以及现有已关闭事件更新时是否仍满足约定。当前 closure 校验发生在进入 `CLOSED` 的过渡。如果希望已关闭记录持续强制保留证据，需明确规则并补回归测试。
-- 候选发布工作流的 Actions 显示名是 `Internal pilot release`。它限定 `HuLu338/probo` 的 `main` 手动 dispatch，使用 GitHub-hosted runner 和 `GITHUB_TOKEN`。目标是私有 `ghcr.io/hulu338/probo-malaysia-pdpa`，候选流程会打包 AMD64 二进制、校验和、SBOM 及 attestation，发布镜像并扫描。尚未验证线上包访问、制品可见性、attestation、SARIF 权限或实际发布。
-- 重点核对发布顺序。当前 YAML 先推 GHCR，再执行 Trivy。若 Trivy 失败，镜像可能已存在，红色工作流不能证明没有发布。若要求制品通过扫描后才可分发，应先验证并扫描待发布制品，再发布可部署标签。
-- Runbook 将 `pilot-<release_id>` 和 `sha-<sha>` 写作不可变标签，但当前工作流没有检查标签是否已存在。核对重复 dispatch 和失败重跑的行为，增加冲突保护或明确标签策略。部署应记录并使用镜像 digest。
-- 运行手册和 readiness 清单含部分候选计划与历史验收数据。将其更新为本轮实际 Go/E2E/UI 和 GitHub 门禁结果，明确安全扫描、数据库备份恢复和回退 digest。`git diff --exit-code` 的 clean checkout 检查应在干净候选提交上做，当前工作区本身预期有 diff。
+- API 创建输入已支持向后兼容缺省回退 `false`；`CLOSED` 状态事件在 `Update` 时不仅重新执行 closure 校验，还禁止在未重新打开（`CLOSED -> ASSESSING`）的情况下降级通知决定或清空已记录的监管通知、确认、分阶段补充及数据主体通知证据。
+- 发布工作流 `Internal pilot release`（`.github/workflows/internal-pilot-release.yml`）限定 `HuLu338/probo` 的 `main` 手动 dispatch，校验 `release_id` 真实日历日期，生成覆盖 `staging/` 完整归档内容（`probod` + `probod-bootstrap`）的 SBOM 与证明。
+- 容器发布阶段在检查私有包可见性并拒绝任何已存在的 `pilot-<release_id>` / `sha-<sha>` 不可变标签后，**仅构建一次**镜像至本地守护进程并执行 Trivy（`CRITICAL,HIGH` 阻断）扫描；扫描通过后直接 `docker push` 该同一镜像（不二次重建），并为推送后的精确 digest 生成 SBOM 与 GitHub attestation。
+- 运行手册与 readiness 清单已同步更新为 2026-12-22 实际门禁结果。
 
 ### D. PR、试点和后续迭代
 

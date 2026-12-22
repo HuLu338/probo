@@ -353,18 +353,24 @@ func TestValidateMalaysiaPDPABreachClosure_EnforcedOnClosedIncidentUpdate(t *tes
 	t.Run("allows updating metadata on closed incident when closure evidence stays intact", func(t *testing.T) {
 		t.Parallel()
 
+		previous := newClosedIncident()
 		incident := newClosedIncident()
-		assert.NoError(t, validateUpdatedMalaysiaPDPABreachIncident(incident))
+		updatedTitle := "Updated closed breach incident"
+		mergeMalaysiaPDPABreachUpdate(incident, &UpdateMalaysiaPDPABreachRequest{Title: &updatedTitle})
+
+		assert.NoError(t, validateUpdatedMalaysiaPDPABreachIncident(previous, incident))
+		assert.Equal(t, updatedTitle, incident.Title)
 	})
 
 	t.Run("rejects clearing Commissioner confirmation on closed incident", func(t *testing.T) {
 		t.Parallel()
 
+		previous := newClosedIncident()
 		incident := newClosedIncident()
 		incident.CommissionerConfirmationReceivedAt = nil
 		incident.CommissionerConfirmationReference = nil
 
-		err := validateUpdatedMalaysiaPDPABreachIncident(incident)
+		err := validateUpdatedMalaysiaPDPABreachIncident(previous, incident)
 		require.Error(t, err)
 		validationErrors, ok := err.(validator.ValidationErrors)
 		require.True(t, ok)
@@ -375,17 +381,43 @@ func TestValidateMalaysiaPDPABreachClosure_EnforcedOnClosedIncidentUpdate(t *tes
 	t.Run("rejects clearing required phased submission on closed incident", func(t *testing.T) {
 		t.Parallel()
 
+		previous := newClosedIncident()
 		incident := newClosedIncident()
 		incident.PhasedInformationSubmittedAt = nil
 		incident.PhasedInformationSubmissionReference = nil
 		incident.PhasedInformationSubmissionEvidence = nil
 
-		err := validateUpdatedMalaysiaPDPABreachIncident(incident)
+		err := validateUpdatedMalaysiaPDPABreachIncident(previous, incident)
 		require.Error(t, err)
 		validationErrors, ok := err.(validator.ValidationErrors)
 		require.True(t, ok)
 		assert.NotEmpty(t, validationErrors.ByField("phased_information_submitted_at"))
 		assert.NotEmpty(t, validationErrors.ByField("phased_information_submission_reference"))
 		assert.NotEmpty(t, validationErrors.ByField("phased_information_submission_evidence"))
+	})
+
+	t.Run("rejects downgrading decision to strip recorded closure evidence without reopening", func(t *testing.T) {
+		t.Parallel()
+
+		previous := newClosedIncident()
+		incident := newClosedIncident()
+		incident.AffectedDataSubjects = 10
+		incident.SignificantScale = false
+		incident.NotificationRecommendation = coredata.MalaysiaPDPABreachNotificationDecisionNotRequired
+		incident.NotificationDecision = coredata.MalaysiaPDPABreachNotificationDecisionNotRequired
+		incident.CommissionerConfirmationReceivedAt = nil
+		incident.CommissionerConfirmationReference = nil
+		incident.PhasedInformationRequired = false
+		incident.PhasedInformationSubmittedAt = nil
+		incident.PhasedInformationSubmissionReference = nil
+		incident.PhasedInformationSubmissionEvidence = nil
+
+		err := validateUpdatedMalaysiaPDPABreachIncident(previous, incident)
+		require.Error(t, err)
+		validationErrors, ok := err.(validator.ValidationErrors)
+		require.True(t, ok)
+		assert.NotEmpty(t, validationErrors.ByField("commissioner_confirmation_received_at"))
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_required"))
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_submitted_at"))
 	})
 }

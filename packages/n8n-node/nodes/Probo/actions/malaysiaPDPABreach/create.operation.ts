@@ -252,6 +252,7 @@ export async function execute(
 		phasedInformationRequired: this.getNodeParameter(
 			'phasedInformationRequired',
 			itemIndex,
+			false,
 		) as boolean,
 	};
 	const additionalFields = this.getNodeParameter('additionalFields', itemIndex, {}) as IDataObject;

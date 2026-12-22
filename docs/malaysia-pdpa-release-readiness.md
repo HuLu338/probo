@@ -146,6 +146,7 @@ The Malaysia implementation already includes these forward migrations:
 
 - `20260803T082338Z.sql`
 - `20260804T030000Z.sql`
+- `20260804T100000Z.sql`
 - `20260811T165117Z.sql`
 - `20260813T120000Z.sql`
 - `20260814T052638Z.sql`

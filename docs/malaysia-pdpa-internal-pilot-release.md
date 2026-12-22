@@ -49,8 +49,9 @@ mutable label.
 - Database backup restore and forward migration are tested.
 - Authenticated GraphQL and Console start without schema or migration errors.
 - A complete initial filing creates no phased-information due date.
-- A required phased filing shows the 30-day due date; an overdue unsubmitted
-  filing uses the existing danger badge.
+- After the initial Commissioner notification is recorded, a required phased
+  filing shows the 30-day due date; an overdue unsubmitted filing uses the
+  existing danger badge.
 - Exact-deadline submission is on time; one second after is overdue.
 - Commissioner notification without confirmation displays pending and cannot
   close; confirmation/reference clears pending.
