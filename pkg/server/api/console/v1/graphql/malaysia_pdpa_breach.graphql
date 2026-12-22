@@ -129,8 +129,13 @@ type MalaysiaPDPABreachIncident implements Node {
     commissionerNotificationReference: String
     commissionerConfirmationReceivedAt: Datetime
     commissionerConfirmationReference: String
+    commissionerConfirmationPending: Boolean!
+    phasedInformationRequired: Boolean!
     phasedInformationDueAt: Datetime
     phasedInformationOverdue: Boolean!
+    phasedInformationSubmittedAt: Datetime
+    phasedInformationSubmissionReference: String
+    phasedInformationSubmissionEvidence: String
     delayedNotificationReason: String
     delayedNotificationEvidence: String
     dataSubjectsNotificationDueAt: Datetime
@@ -225,6 +230,10 @@ input CreateMalaysiaPDPABreachIncidentInput {
     commissionerNotificationReference: String
     commissionerConfirmationReceivedAt: Datetime
     commissionerConfirmationReference: String
+    phasedInformationRequired: Boolean
+    phasedInformationSubmittedAt: Datetime
+    phasedInformationSubmissionReference: String
+    phasedInformationSubmissionEvidence: String
     delayedNotificationReason: String
     delayedNotificationEvidence: String
     dataSubjectsNotifiedAt: Datetime
@@ -257,6 +266,10 @@ input UpdateMalaysiaPDPABreachIncidentInput {
     commissionerNotificationReference: String @goField(omittable: true)
     commissionerConfirmationReceivedAt: Datetime @goField(omittable: true)
     commissionerConfirmationReference: String @goField(omittable: true)
+    phasedInformationRequired: Boolean
+    phasedInformationSubmittedAt: Datetime @goField(omittable: true)
+    phasedInformationSubmissionReference: String @goField(omittable: true)
+    phasedInformationSubmissionEvidence: String @goField(omittable: true)
     delayedNotificationReason: String @goField(omittable: true)
     delayedNotificationEvidence: String @goField(omittable: true)
     dataSubjectsNotifiedAt: Datetime @goField(omittable: true)

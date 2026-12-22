@@ -66,6 +66,10 @@ const incidentFragment = graphql`
     commissionerNotificationReference
     commissionerConfirmationReceivedAt
     commissionerConfirmationReference
+    phasedInformationRequired
+    phasedInformationSubmittedAt
+    phasedInformationSubmissionReference
+    phasedInformationSubmissionEvidence
     delayedNotificationReason
     delayedNotificationEvidence
     dataSubjectsNotifiedAt
@@ -126,6 +130,14 @@ export function MalaysiaPDPABreachEditForm({
     ),
     commissionerConfirmationReference:
       incident.commissionerConfirmationReference ?? "",
+    phasedInformationRequired: incident.phasedInformationRequired,
+    phasedInformationSubmittedAt: toDateTimeLocal(
+      incident.phasedInformationSubmittedAt,
+    ),
+    phasedInformationSubmissionReference:
+      incident.phasedInformationSubmissionReference ?? "",
+    phasedInformationSubmissionEvidence:
+      incident.phasedInformationSubmissionEvidence ?? "",
     delayedNotificationReason: incident.delayedNotificationReason ?? "",
     delayedNotificationEvidence: incident.delayedNotificationEvidence ?? "",
     dataSubjectsNotifiedAt: toDateTimeLocal(incident.dataSubjectsNotifiedAt),

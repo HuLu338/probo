@@ -19,7 +19,8 @@
 // SOFTWARE.
 
 import type { TFunction } from "i18next";
-import { z } from "zod";
+
+import { z } from "#/lib/zod";
 
 export type MalaysiaPDPABreachNotificationDecision
   = | "PENDING"
@@ -52,6 +53,10 @@ export interface BreachFormValues {
   commissionerNotificationReference: string;
   commissionerConfirmationReceivedAt: string;
   commissionerConfirmationReference: string;
+  phasedInformationRequired: boolean;
+  phasedInformationSubmittedAt: string;
+  phasedInformationSubmissionReference: string;
+  phasedInformationSubmissionEvidence: string;
   delayedNotificationReason: string;
   delayedNotificationEvidence: string;
   dataSubjectsNotifiedAt: string;
@@ -100,6 +105,10 @@ export function createDefaultBreachFormValues(): BreachFormValues {
     commissionerNotificationReference: "",
     commissionerConfirmationReceivedAt: "",
     commissionerConfirmationReference: "",
+    phasedInformationRequired: false,
+    phasedInformationSubmittedAt: "",
+    phasedInformationSubmissionReference: "",
+    phasedInformationSubmissionEvidence: "",
     delayedNotificationReason: "",
     delayedNotificationEvidence: "",
     dataSubjectsNotifiedAt: "",
@@ -166,6 +175,13 @@ export function createBreachFormSchema(t: TFunction) {
         .string()
         .trim()
         .max(TITLE_MAX_LENGTH, t("form.validation.referenceTooLong")),
+      phasedInformationRequired: z.boolean(),
+      phasedInformationSubmittedAt: z.string(),
+      phasedInformationSubmissionReference: z
+        .string()
+        .trim()
+        .max(TITLE_MAX_LENGTH, t("form.validation.referenceTooLong")),
+      phasedInformationSubmissionEvidence: content,
       delayedNotificationReason: content,
       delayedNotificationEvidence: content,
       dataSubjectsNotifiedAt: z.string(),
@@ -178,6 +194,9 @@ export function createBreachFormSchema(t: TFunction) {
       const commissionerNotifiedAt = toDate(value.commissionerNotifiedAt);
       const commissionerConfirmationAt = toDate(
         value.commissionerConfirmationReceivedAt,
+      );
+      const phasedInformationSubmittedAt = toDate(
+        value.phasedInformationSubmittedAt,
       );
       const dataSubjectsNotifiedAt = toDate(value.dataSubjectsNotifiedAt);
 
@@ -209,6 +228,22 @@ export function createBreachFormSchema(t: TFunction) {
         "commissionerNotifiedAt",
         value.commissionerNotificationReference,
         "commissionerNotificationReference",
+        t,
+      );
+      validatePair(
+        context,
+        value.phasedInformationSubmittedAt,
+        "phasedInformationSubmittedAt",
+        value.phasedInformationSubmissionReference,
+        "phasedInformationSubmissionReference",
+        t,
+      );
+      validatePair(
+        context,
+        value.phasedInformationSubmittedAt,
+        "phasedInformationSubmittedAt",
+        value.phasedInformationSubmissionEvidence,
+        "phasedInformationSubmissionEvidence",
         t,
       );
       validatePair(
@@ -269,6 +304,37 @@ export function createBreachFormSchema(t: TFunction) {
             context,
             "commissionerConfirmationReceivedAt",
             t("form.validation.confirmationBeforeNotification"),
+          );
+        }
+      }
+
+      if (
+        !value.phasedInformationRequired
+        && (
+          value.phasedInformationSubmittedAt
+          || value.phasedInformationSubmissionReference
+          || value.phasedInformationSubmissionEvidence
+        )
+      ) {
+        addIssue(
+          context,
+          "phasedInformationRequired",
+          t("form.validation.phasedInformationDecisionRequired"),
+        );
+      }
+
+      if (phasedInformationSubmittedAt) {
+        if (!commissionerNotifiedAt) {
+          addIssue(
+            context,
+            "phasedInformationSubmittedAt",
+            t("form.validation.phasedInformationRequiresCommissioner"),
+          );
+        } else if (phasedInformationSubmittedAt < commissionerNotifiedAt) {
+          addIssue(
+            context,
+            "phasedInformationSubmittedAt",
+            t("form.validation.phasedInformationBeforeCommissioner"),
           );
         }
       }
@@ -356,6 +422,16 @@ export function breachValuesToMutationFields(
     ),
     commissionerConfirmationReference: toNullable(
       input.commissionerConfirmationReference,
+    ),
+    phasedInformationRequired: input.phasedInformationRequired,
+    phasedInformationSubmittedAt: toISOStringOrNull(
+      input.phasedInformationSubmittedAt,
+    ),
+    phasedInformationSubmissionReference: toNullable(
+      input.phasedInformationSubmissionReference,
+    ),
+    phasedInformationSubmissionEvidence: toNullable(
+      input.phasedInformationSubmissionEvidence,
     ),
     delayedNotificationReason: toNullable(input.delayedNotificationReason),
     delayedNotificationEvidence: toNullable(input.delayedNotificationEvidence),

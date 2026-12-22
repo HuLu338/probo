@@ -40,10 +40,15 @@ const (
 		notificationRecommendation
 		notificationReasons
 		notificationDecision
-		commissionerNotificationDueAt
-		commissionerNotifiedAt
-		phasedInformationDueAt
-		phasedInformationOverdue
+			commissionerNotificationDueAt
+			commissionerNotifiedAt
+			commissionerConfirmationPending
+			phasedInformationRequired
+			phasedInformationDueAt
+			phasedInformationOverdue
+			phasedInformationSubmittedAt
+			phasedInformationSubmissionReference
+			phasedInformationSubmissionEvidence
 		dataSubjectsNotificationDueAt
 		status
 		createdAt
@@ -63,6 +68,14 @@ const (
 			transitionMalaysiaPDPABreachStatus(input: $input) {
 				incident { ` + malaysiaPDPABreachFields + ` }
 				historyEdge { node { id fromStatus toStatus reason createdAt } }
+			}
+		}
+	`
+
+	updateMalaysiaPDPABreachMutation = `
+		mutation UpdateMalaysiaPDPABreach($input: UpdateMalaysiaPDPABreachIncidentInput!) {
+			updateMalaysiaPDPABreachIncident(input: $input) {
+				incident { ` + malaysiaPDPABreachFields + ` }
 			}
 		}
 	`
@@ -96,23 +109,28 @@ const (
 )
 
 type malaysiaPDPABreachResult struct {
-	ID                            string     `json:"id"`
-	Title                         string     `json:"title"`
-	AwarenessAt                   time.Time  `json:"awarenessAt"`
-	AffectedDataSubjects          int64      `json:"affectedDataSubjects"`
-	SignificantHarm               bool       `json:"significantHarm"`
-	SignificantScale              bool       `json:"significantScale"`
-	NotificationRecommendation    string     `json:"notificationRecommendation"`
-	NotificationReasons           []string   `json:"notificationReasons"`
-	NotificationDecision          string     `json:"notificationDecision"`
-	CommissionerNotificationDueAt *time.Time `json:"commissionerNotificationDueAt"`
-	CommissionerNotifiedAt        *time.Time `json:"commissionerNotifiedAt"`
-	PhasedInformationDueAt        *time.Time `json:"phasedInformationDueAt"`
-	PhasedInformationOverdue      bool       `json:"phasedInformationOverdue"`
-	DataSubjectsNotificationDueAt *time.Time `json:"dataSubjectsNotificationDueAt"`
-	Status                        string     `json:"status"`
-	CreatedAt                     time.Time  `json:"createdAt"`
-	UpdatedAt                     time.Time  `json:"updatedAt"`
+	ID                                   string     `json:"id"`
+	Title                                string     `json:"title"`
+	AwarenessAt                          time.Time  `json:"awarenessAt"`
+	AffectedDataSubjects                 int64      `json:"affectedDataSubjects"`
+	SignificantHarm                      bool       `json:"significantHarm"`
+	SignificantScale                     bool       `json:"significantScale"`
+	NotificationRecommendation           string     `json:"notificationRecommendation"`
+	NotificationReasons                  []string   `json:"notificationReasons"`
+	NotificationDecision                 string     `json:"notificationDecision"`
+	CommissionerNotificationDueAt        *time.Time `json:"commissionerNotificationDueAt"`
+	CommissionerNotifiedAt               *time.Time `json:"commissionerNotifiedAt"`
+	CommissionerConfirmationPending      bool       `json:"commissionerConfirmationPending"`
+	PhasedInformationRequired            bool       `json:"phasedInformationRequired"`
+	PhasedInformationDueAt               *time.Time `json:"phasedInformationDueAt"`
+	PhasedInformationOverdue             bool       `json:"phasedInformationOverdue"`
+	PhasedInformationSubmittedAt         *time.Time `json:"phasedInformationSubmittedAt"`
+	PhasedInformationSubmissionReference *string    `json:"phasedInformationSubmissionReference"`
+	PhasedInformationSubmissionEvidence  *string    `json:"phasedInformationSubmissionEvidence"`
+	DataSubjectsNotificationDueAt        *time.Time `json:"dataSubjectsNotificationDueAt"`
+	Status                               string     `json:"status"`
+	CreatedAt                            time.Time  `json:"createdAt"`
+	UpdatedAt                            time.Time  `json:"updatedAt"`
 }
 
 type malaysiaPDPABreachHistoryResult struct {
@@ -143,6 +161,7 @@ func TestMalaysiaPDPABreach_AssessmentAndDeadlines(t *testing.T) {
 		"sensitivePersonalData":           false,
 		"potentialIdentityFraud":          false,
 		"notificationDecision":            "PENDING",
+		"phasedInformationRequired":       false,
 	})
 
 	assert.True(t, scaleIncident.SignificantScale)
@@ -172,6 +191,7 @@ func TestMalaysiaPDPABreach_AssessmentAndDeadlines(t *testing.T) {
 		"decisionRationale":                 "Significant harm is reasonably likely.",
 		"commissionerNotifiedAt":            commissionerNotifiedAt.Format(time.RFC3339),
 		"commissionerNotificationReference": "DBN-2026-0001",
+		"phasedInformationRequired":         true,
 	})
 
 	assert.True(t, harmIncident.SignificantHarm)
@@ -181,6 +201,7 @@ func TestMalaysiaPDPABreach_AssessmentAndDeadlines(t *testing.T) {
 	assert.Equal(t, commissionerNotifiedAt.Add(7*24*time.Hour), *harmIncident.DataSubjectsNotificationDueAt)
 	require.NotNil(t, harmIncident.PhasedInformationDueAt)
 	assert.Equal(t, commissionerNotifiedAt.Add(30*24*time.Hour), *harmIncident.PhasedInformationDueAt)
+	assert.True(t, harmIncident.CommissionerConfirmationPending)
 }
 
 func TestMalaysiaPDPABreach_StatusHistoryIsAppended(t *testing.T) {
@@ -260,11 +281,202 @@ func TestMalaysiaPDPABreach_PhasedInformationOverdue(t *testing.T) {
 		"decisionRationale":                 "Significant scale requires Commissioner notification.",
 		"commissionerNotifiedAt":            commissionerNotifiedAt.Format(time.RFC3339),
 		"commissionerNotificationReference": "DBN-PHASED-OVERDUE",
+		"phasedInformationRequired":         true,
 	})
 
 	require.NotNil(t, incident.PhasedInformationDueAt)
 	assert.Equal(t, commissionerNotifiedAt.Add(30*24*time.Hour), *incident.PhasedInformationDueAt)
 	assert.True(t, incident.PhasedInformationOverdue)
+	assert.True(t, incident.CommissionerConfirmationPending)
+
+	// Recording Commissioner confirmation clears confirmation-pending, but MUST NOT clear phased-information overdue.
+	var confirmResult struct {
+		Update struct {
+			Incident malaysiaPDPABreachResult `json:"incident"`
+		} `json:"updateMalaysiaPDPABreachIncident"`
+	}
+
+	err := owner.Execute(updateMalaysiaPDPABreachMutation, map[string]any{
+		"input": map[string]any{
+			"id":                                 incident.ID,
+			"commissionerConfirmationReceivedAt": commissionerNotifiedAt.Add(2 * time.Hour).Format(time.RFC3339),
+			"commissionerConfirmationReference":  "DBN-PHASED-CONFIRM-0001",
+		},
+	}, &confirmResult)
+	require.NoError(t, err)
+	assert.False(t, confirmResult.Update.Incident.CommissionerConfirmationPending)
+	assert.True(t, confirmResult.Update.Incident.PhasedInformationOverdue)
+
+	// Submitting phased supplemental information exactly at the 30-day deadline is on time (not overdue).
+	exactDeadline := commissionerNotifiedAt.Add(30 * 24 * time.Hour)
+
+	var exactDeadlineResult struct {
+		Update struct {
+			Incident malaysiaPDPABreachResult `json:"incident"`
+		} `json:"updateMalaysiaPDPABreachIncident"`
+	}
+
+	err = owner.Execute(updateMalaysiaPDPABreachMutation, map[string]any{
+		"input": map[string]any{
+			"id":                                   incident.ID,
+			"phasedInformationSubmittedAt":         exactDeadline.Format(time.RFC3339),
+			"phasedInformationSubmissionReference": "DBN-PHASED-SUPP-EXACT",
+			"phasedInformationSubmissionEvidence":  "SPDP receipt at exact 30-day deadline",
+		},
+	}, &exactDeadlineResult)
+	require.NoError(t, err)
+	assert.False(t, exactDeadlineResult.Update.Incident.PhasedInformationOverdue)
+
+	// Submitting phased supplemental information one second after the 30-day deadline is overdue.
+	var lateByOneSecondResult struct {
+		Update struct {
+			Incident malaysiaPDPABreachResult `json:"incident"`
+		} `json:"updateMalaysiaPDPABreachIncident"`
+	}
+
+	err = owner.Execute(updateMalaysiaPDPABreachMutation, map[string]any{
+		"input": map[string]any{
+			"id":                                   incident.ID,
+			"phasedInformationSubmittedAt":         exactDeadline.Add(time.Second).Format(time.RFC3339),
+			"phasedInformationSubmissionReference": "DBN-PHASED-SUPP-LATE",
+			"phasedInformationSubmissionEvidence":  "SPDP receipt 1s after deadline",
+		},
+	}, &lateByOneSecondResult)
+	require.NoError(t, err)
+	assert.True(t, lateByOneSecondResult.Update.Incident.PhasedInformationOverdue)
+}
+
+func TestMalaysiaPDPABreach_LegacyCreateInputOmittingPhasedDecisionDefaultsToCompleteFiling(t *testing.T) {
+	t.Parallel()
+
+	owner := testutil.NewClient(t, testutil.RoleOwner)
+	awarenessAt := time.Date(2000, time.January, 1, 12, 0, 0, 0, time.UTC)
+	commissionerNotifiedAt := awarenessAt.Add(12 * time.Hour)
+
+	// Omit phasedInformationRequired completely to verify backward compatibility with legacy clients.
+	incident := createMalaysiaPDPABreach(t, owner, map[string]any{
+		"organizationId":                    owner.GetOrganizationID().String(),
+		"title":                             "Legacy client complete initial filing",
+		"discoveredAt":                      awarenessAt.Add(-time.Hour).Format(time.RFC3339),
+		"awarenessAt":                       awarenessAt.Format(time.RFC3339),
+		"affectedDataSubjects":              1_001,
+		"affectedDataRecords":               1_001,
+		"personalDataTypes":                 "Names and email addresses",
+		"potentialPhysicalHarm":             false,
+		"potentialFinancialLoss":            false,
+		"potentialCreditOrPropertyDamage":   false,
+		"potentialIllegalUse":               false,
+		"sensitivePersonalData":             false,
+		"potentialIdentityFraud":            false,
+		"notificationDecision":              "COMMISSIONER_ONLY",
+		"decisionRationale":                 "Complete initial filing needs no phased supplement.",
+		"commissionerNotifiedAt":            commissionerNotifiedAt.Format(time.RFC3339),
+		"commissionerNotificationReference": "DBN-COMPLETE-INITIAL-0001",
+	})
+
+	assert.False(t, incident.PhasedInformationRequired)
+	assert.Nil(t, incident.PhasedInformationDueAt)
+	assert.False(t, incident.PhasedInformationOverdue)
+	assert.True(t, incident.CommissionerConfirmationPending)
+}
+
+func TestMalaysiaPDPABreach_ClosureRequiresConfirmationAndPhasedSubmission(t *testing.T) {
+	t.Parallel()
+
+	owner := testutil.NewClient(t, testutil.RoleOwner)
+	input := baseMalaysiaPDPABreachInput(owner, "Commissioner confirmation closure")
+	awarenessAt, err := time.Parse(time.RFC3339, input["awarenessAt"].(string))
+	require.NoError(t, err)
+
+	commissionerNotifiedAt := awarenessAt.Add(time.Hour)
+	input["affectedDataSubjects"] = 1_001
+	input["notificationDecision"] = "COMMISSIONER_ONLY"
+	input["decisionRationale"] = "Significant scale requires Commissioner notification."
+	input["commissionerNotifiedAt"] = commissionerNotifiedAt.Format(time.RFC3339)
+	input["commissionerNotificationReference"] = "DBN-CLOSURE-0001"
+	input["phasedInformationRequired"] = true
+
+	incident := createMalaysiaPDPABreach(t, owner, input)
+	assert.True(t, incident.CommissionerConfirmationPending)
+
+	for _, status := range []string{"ASSESSING", "CONTAINED"} {
+		var result struct {
+			Transition struct {
+				Incident malaysiaPDPABreachResult `json:"incident"`
+			} `json:"transitionMalaysiaPDPABreachStatus"`
+		}
+
+		err = owner.Execute(transitionMalaysiaPDPABreachMutation, map[string]any{
+			"input": map[string]any{"id": incident.ID, "toStatus": status},
+		}, &result)
+		require.NoError(t, err)
+		assert.Equal(t, status, result.Transition.Incident.Status)
+	}
+
+	_, err = owner.Do(transitionMalaysiaPDPABreachMutation, map[string]any{
+		"input": map[string]any{"id": incident.ID, "toStatus": "CLOSED"},
+	})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "commissioner_confirmation_received_at")
+	assert.Contains(t, err.Error(), "phased_information_submitted_at")
+
+	confirmationAt := commissionerNotifiedAt.Add(time.Hour)
+	phasedInformationSubmittedAt := commissionerNotifiedAt.Add(24 * time.Hour)
+
+	var updateResult struct {
+		Update struct {
+			Incident malaysiaPDPABreachResult `json:"incident"`
+		} `json:"updateMalaysiaPDPABreachIncident"`
+	}
+
+	err = owner.Execute(updateMalaysiaPDPABreachMutation, map[string]any{
+		"input": map[string]any{
+			"id":                                   incident.ID,
+			"commissionerConfirmationReceivedAt":   confirmationAt.Format(time.RFC3339),
+			"commissionerConfirmationReference":    "DBN-CLOSURE-CONFIRMATION-0001",
+			"phasedInformationSubmittedAt":         phasedInformationSubmittedAt.Format(time.RFC3339),
+			"phasedInformationSubmissionReference": "DBN-CLOSURE-SUPPLEMENT-0001",
+			"phasedInformationSubmissionEvidence":  "Commissioner portal receipt",
+		},
+	}, &updateResult)
+	require.NoError(t, err)
+	assert.False(t, updateResult.Update.Incident.CommissionerConfirmationPending)
+	require.NotNil(t, updateResult.Update.Incident.PhasedInformationSubmittedAt)
+	assert.False(t, updateResult.Update.Incident.PhasedInformationOverdue)
+
+	var closeResult struct {
+		Transition struct {
+			Incident malaysiaPDPABreachResult `json:"incident"`
+		} `json:"transitionMalaysiaPDPABreachStatus"`
+	}
+
+	err = owner.Execute(transitionMalaysiaPDPABreachMutation, map[string]any{
+		"input": map[string]any{"id": incident.ID, "toStatus": "CLOSED"},
+	}, &closeResult)
+	require.NoError(t, err)
+	assert.Equal(t, "CLOSED", closeResult.Transition.Incident.Status)
+
+	// Once CLOSED, updating the incident to strip required confirmation or phased-submission evidence is rejected.
+	_, err = owner.Do(updateMalaysiaPDPABreachMutation, map[string]any{
+		"input": map[string]any{
+			"id":                                 incident.ID,
+			"commissionerConfirmationReceivedAt": nil,
+			"commissionerConfirmationReference":  nil,
+		},
+	})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "commissioner_confirmation_received_at")
+
+	_, err = owner.Do(updateMalaysiaPDPABreachMutation, map[string]any{
+		"input": map[string]any{
+			"id":                                   incident.ID,
+			"phasedInformationSubmittedAt":         nil,
+			"phasedInformationSubmissionReference": nil,
+			"phasedInformationSubmissionEvidence":  nil,
+		},
+	})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "phased_information_submitted_at")
 }
 
 func TestMalaysiaPDPABreach_RBACAndTenantIsolation(t *testing.T) {
@@ -370,5 +582,6 @@ func baseMalaysiaPDPABreachInput(client *testutil.Client, title string) map[stri
 		"sensitivePersonalData":           false,
 		"potentialIdentityFraud":          false,
 		"notificationDecision":            "PENDING",
+		"phasedInformationRequired":       false,
 	}
 }

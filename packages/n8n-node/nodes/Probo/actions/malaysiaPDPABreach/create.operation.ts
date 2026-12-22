@@ -155,6 +155,14 @@ export const description: INodeProperties[] = [
 		required: true,
 	},
 	{
+		displayName: 'Phased Information Required',
+		name: 'phasedInformationRequired',
+		type: 'boolean',
+		displayOptions: { show },
+		default: false,
+		description: 'Whether the initial Commissioner notification is incomplete and needs supplemental information within 30 days',
+	},
+	{
 		displayName: 'Additional Fields',
 		name: 'additionalFields',
 		type: 'collection',
@@ -241,6 +249,11 @@ export async function execute(
 		sensitivePersonalData: this.getNodeParameter('sensitivePersonalData', itemIndex) as boolean,
 		potentialIdentityFraud: this.getNodeParameter('potentialIdentityFraud', itemIndex) as boolean,
 		notificationDecision: this.getNodeParameter('notificationDecision', itemIndex) as string,
+		phasedInformationRequired: this.getNodeParameter(
+			'phasedInformationRequired',
+			itemIndex,
+			false,
+		) as boolean,
 	};
 	const additionalFields = this.getNodeParameter('additionalFields', itemIndex, {}) as IDataObject;
 	for (const [name, value] of Object.entries(additionalFields)) {

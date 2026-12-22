@@ -25,6 +25,8 @@ import {
 	proboApiRequestAllItems,
 } from '../nodes/Probo/GenericFunctions';
 import { incidentFields } from '../nodes/Probo/actions/malaysiaPDPABreach/fields';
+import { execute as createMalaysiaPDPABreach } from '../nodes/Probo/actions/malaysiaPDPABreach/create.operation';
+import { execute as updateMalaysiaPDPABreach } from '../nodes/Probo/actions/malaysiaPDPABreach/update.operation';
 import { execute as getMalaysiaPDPAProfile } from '../nodes/Probo/actions/malaysiaPDPA/get.operation';
 import { execute as getProcessingActivity } from '../nodes/Probo/actions/processingActivity/get.operation';
 import { execute as getAllProcessingActivities } from '../nodes/Probo/actions/processingActivity/getAll.operation';
@@ -176,9 +178,120 @@ describe('Malaysia PDPA n8n operations', () => {
 		expect(variables).toEqual({ organizationId: 'organization-id' });
 	});
 
-	it('selects the phased-information overdue status for breach operations', () => {
+	it('selects phased-information and Commissioner confirmation status for breach operations', () => {
 		expect(incidentFields).toContain('phasedInformationDueAt');
 		expect(incidentFields).toContain('phasedInformationOverdue');
+		expect(incidentFields).toContain('phasedInformationRequired');
+		expect(incidentFields).toContain('phasedInformationSubmittedAt');
+		expect(incidentFields).toContain('phasedInformationSubmissionReference');
+		expect(incidentFields).toContain('phasedInformationSubmissionEvidence');
+		expect(incidentFields).toContain('commissionerConfirmationPending');
+	});
+
+	it('passes the phased-information decision when creating a breach', async () => {
+		await createMalaysiaPDPABreach.call(
+			createContext({
+				organizationId: 'organization-id',
+				title: 'Customer records exposed',
+				discoveredAt: '2026-08-25T08:00:00Z',
+				awarenessAt: '2026-08-25T09:00:00Z',
+				affectedDataSubjects: 10,
+				affectedDataRecords: 20,
+				personalDataTypes: 'Names and email addresses',
+				potentialPhysicalHarm: false,
+				potentialFinancialLoss: true,
+				potentialCreditOrPropertyDamage: false,
+				potentialIllegalUse: false,
+				sensitivePersonalData: false,
+				potentialIdentityFraud: false,
+				notificationDecision: 'COMMISSIONER_AND_DATA_SUBJECTS',
+				phasedInformationRequired: true,
+				additionalFields: {},
+			}),
+			0,
+		);
+
+		const variables = proboApiRequestMock.mock.calls[0][1] as { input: Record<string, unknown> };
+		expect(variables.input.phasedInformationRequired).toBe(true);
+	});
+
+	it('defaults phasedInformationRequired to false for legacy workflows omitting the parameter', async () => {
+		const context = {
+			getNodeParameter: vi.fn((name: string, _itemIndex: number, fallback?: unknown) => {
+				const params: Record<string, unknown> = {
+					organizationId: 'organization-id',
+					title: 'Legacy workflow breach',
+					discoveredAt: '2026-08-25T08:00:00Z',
+					awarenessAt: '2026-08-25T09:00:00Z',
+					affectedDataSubjects: 10,
+					affectedDataRecords: 20,
+					personalDataTypes: 'Names and email addresses',
+					potentialPhysicalHarm: false,
+					potentialFinancialLoss: false,
+					potentialCreditOrPropertyDamage: false,
+					potentialIllegalUse: false,
+					sensitivePersonalData: false,
+					potentialIdentityFraud: false,
+					notificationDecision: 'PENDING',
+					additionalFields: {},
+				};
+				if (name in params) return params[name];
+				if (fallback !== undefined) return fallback;
+				throw new Error(`Missing parameter: ${name}`);
+			}),
+		} as unknown as IExecuteFunctions;
+
+		await createMalaysiaPDPABreach.call(context, 0);
+
+		const variables = proboApiRequestMock.mock.calls[0][1] as { input: Record<string, unknown> };
+		expect(variables.input.phasedInformationRequired).toBe(false);
+	});
+
+	it('propagates phased-information submission evidence when updating a breach', async () => {
+		await updateMalaysiaPDPABreach.call(
+			createContext({
+				incidentId: 'incident-id',
+				updateFields: {
+					phasedInformationRequired: true,
+					phasedInformationSubmittedAt: '2026-08-26T09:00:00Z',
+					phasedInformationSubmissionReference: 'DBN-42-SUPPLEMENT',
+					phasedInformationSubmissionEvidence: 'Receipt 42',
+				},
+				clearFields: [],
+			}),
+			0,
+		);
+
+		const variables = proboApiRequestMock.mock.calls[0][1] as { input: Record<string, unknown> };
+		expect(variables.input).toMatchObject({
+			id: 'incident-id',
+			phasedInformationRequired: true,
+			phasedInformationSubmittedAt: '2026-08-26T09:00:00Z',
+			phasedInformationSubmissionReference: 'DBN-42-SUPPLEMENT',
+			phasedInformationSubmissionEvidence: 'Receipt 42',
+		});
+	});
+
+	it('clears phased-information submission evidence when clearFields includes phasedInformationSubmission', async () => {
+		await updateMalaysiaPDPABreach.call(
+			createContext({
+				incidentId: 'incident-id',
+				updateFields: {
+					phasedInformationRequired: false,
+				},
+				clearFields: ['phasedInformationSubmission'],
+			}),
+			0,
+		);
+
+		const variables = proboApiRequestMock.mock.calls[0][1] as { input: Record<string, unknown> };
+		expect(variables.input).toMatchObject({
+			id: 'incident-id',
+			phasedInformationRequired: false,
+			phasedInformationSubmittedAt: null,
+			phasedInformationSubmissionReference: null,
+			phasedInformationSubmissionEvidence: null,
+		});
 	});
 
 	it.each(processingActivityOperations)(

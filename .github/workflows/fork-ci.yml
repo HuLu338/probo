@@ -43,6 +43,11 @@ jobs:
           go test ./pkg/server/api/console/v1/types
           -run '^TestNewMalaysiaPDPAProfile_CommissionerNotificationOverdue$'
           -count=1
+      - name: "Test Malaysia PDPA breach deadlines and closure"
+        if: hashFiles('pkg/malaysiapdpa/**') != ''
+        run: |
+          go test ./pkg/malaysiapdpa ./pkg/probo -run 'TestAssessBreachNotification|TestCreateMalaysiaPDPABreachRequestValidate|TestValidateMalaysiaPDPABreachClosure' -count=1
+          go test ./pkg/server/api/console/v1/types ./pkg/server/api/mcp/v1/types -run '^TestNewMalaysiaPDPABreachIncident_' -count=1
       - name: "Test console GraphQL types"
         if: hashFiles('pkg/malaysiapdpa/**') != ''
         run: "go test ./pkg/server/api/console/v1/types"
@@ -59,6 +64,10 @@ jobs:
         run: "go test ./pkg/malaysiapdpa -run '^$'"
       - name: "Check console"
         run: "npm --workspace @probo/console run check"
+      - name: "Test Malaysia PDPA Console and n8n surfaces"
+        run: |
+          npm --workspace @probo/console test -- src/pages/organizations/data-breaches
+          npm --workspace @probo/n8n-nodes-probo test -- tests/malaysia_pdpa.test.ts
       - name: "Check whitespace"
         run: "git diff --check"
 

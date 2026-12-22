@@ -78,9 +78,10 @@ profiles must belong to the same organization.
 Each incident record contains discovery time, awareness time, impact assessment,
 notification decision, evidence, and immutable status history. The product
 calculates the 72-hour Commissioner deadline and, where applicable, the
-seven-day data-subject deadline from recorded regulatory trigger times. It must
-warn before deadlines but never submit a notification automatically without an
-authorized human confirmation.
+seven-day data-subject deadline from recorded regulatory trigger times. It
+displays the due dates and overdue state, but does not currently send scheduled
+reminders or submit a notification automatically. An authorized human remains
+responsible for the submission and for recording the resulting evidence.
 
 The server recommendation distinguishes the two official notification tests:
 
@@ -90,12 +91,17 @@ The server recommendation distinguishes the two official notification tests:
   affected data subjects.
 
 Exactly 1,000 affected data subjects does not meet the significant-scale test.
-When an initial Commissioner notification is recorded, the workflow also
-calculates the 30-day phased-information deadline. A late Commissioner notice
-requires both a recorded reason and supporting evidence. Status history is
-append-only, and incident records are retained for the organization's breach
-register; the guideline requires that register to be kept for at least two
-years.
+The record separately states whether the initial Commissioner filing must be
+supplemented in phases. Only when that decision is enabled does the workflow
+calculate a 30-day deadline from the initial notification. Completion uses the
+actual supplemental-submission timestamp and requires its own reference and
+evidence; it is never inferred from the Commissioner's confirmation of the
+initial filing. A recorded initial notification without confirmation is shown
+as pending confirmation and cannot be closed when Commissioner notification is
+required. A late Commissioner notice requires both a recorded reason and
+supporting evidence. Status history is append-only, and incident records are
+retained for the organization's breach register; the guideline requires that
+register to be kept for at least two years.
 
 ## Phase 3: transfer and DPIA localization
 
@@ -166,6 +172,13 @@ paths from the scanner report are intentionally excluded from Probo evidence.
 - automated legal advice or a guaranteed-compliance score;
 - a cross-tenant MSP dashboard before organization-level authorization tests
   are complete.
+
+## Audit and release records
+
+- [Remaining compliance gap audit](./malaysia-pdpa-compliance-gap-audit.md)
+- [Independent fork sync strategy](./malaysia-pdpa-fork-sync-strategy.md)
+- [Release readiness](./malaysia-pdpa-release-readiness.md)
+- [Internal pilot release runbook](./malaysia-pdpa-internal-pilot-release.md)
 
 ## Delivery order
 

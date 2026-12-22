@@ -79,13 +79,16 @@ func TestMCP_MalaysiaPDPABreach_Lifecycle(t *testing.T) {
 	commissionerNotifiedAt := awarenessAt.Add(24 * time.Hour)
 
 	type incident struct {
-		ID                         string     `json:"id"`
-		Title                      string     `json:"title"`
-		PhasedInformationDueAt     *time.Time `json:"phased_information_due_at"`
-		PhasedInformationOverdue   bool       `json:"phased_information_overdue"`
-		CommissionerNotifiedAt     *time.Time `json:"commissioner_notified_at"`
-		NotificationRecommendation string     `json:"notification_recommendation"`
-		Status                     string     `json:"status"`
+		ID                              string     `json:"id"`
+		Title                           string     `json:"title"`
+		PhasedInformationDueAt          *time.Time `json:"phased_information_due_at"`
+		PhasedInformationOverdue        bool       `json:"phased_information_overdue"`
+		PhasedInformationRequired       bool       `json:"phased_information_required"`
+		PhasedInformationSubmittedAt    *time.Time `json:"phased_information_submitted_at"`
+		CommissionerConfirmationPending bool       `json:"commissioner_confirmation_pending"`
+		CommissionerNotifiedAt          *time.Time `json:"commissioner_notified_at"`
+		NotificationRecommendation      string     `json:"notification_recommendation"`
+		Status                          string     `json:"status"`
 	}
 
 	var createResult struct {
@@ -109,12 +112,15 @@ func TestMCP_MalaysiaPDPABreach_Lifecycle(t *testing.T) {
 		"decision_rationale":                  "Significant scale requires Commissioner notification.",
 		"commissioner_notified_at":            commissionerNotifiedAt.Format(time.RFC3339),
 		"commissioner_notification_reference": "MCP-DBN-0001",
+		"phased_information_required":         true,
 	}, &createResult)
 
 	require.NotEmpty(t, createResult.Incident.ID)
 	require.NotNil(t, createResult.Incident.PhasedInformationDueAt)
 	assert.Equal(t, commissionerNotifiedAt.Add(30*24*time.Hour), *createResult.Incident.PhasedInformationDueAt)
 	assert.True(t, createResult.Incident.PhasedInformationOverdue)
+	assert.True(t, createResult.Incident.PhasedInformationRequired)
+	assert.True(t, createResult.Incident.CommissionerConfirmationPending)
 	assert.Equal(t, "COMMISSIONER_ONLY", createResult.Incident.NotificationRecommendation)
 
 	var getResult struct {
@@ -134,10 +140,19 @@ func TestMCP_MalaysiaPDPABreach_Lifecycle(t *testing.T) {
 		Incident incident `json:"incident"`
 	}
 	mc.CallToolInto("updateMalaysiaPDPABreachIncident", map[string]any{
-		"id":    createResult.Incident.ID,
-		"title": "Updated MCP phased-information lifecycle",
+		"id":                                      createResult.Incident.ID,
+		"title":                                   "Updated MCP phased-information lifecycle",
+		"commissioner_confirmation_received_at":   commissionerNotifiedAt.Add(time.Hour).Format(time.RFC3339),
+		"commissioner_confirmation_reference":     "MCP-DBN-CONFIRMATION-0001",
+		"phased_information_submitted_at":         commissionerNotifiedAt.Add(30 * 24 * time.Hour).Format(time.RFC3339),
+		"phased_information_submission_reference": "MCP-DBN-SUPPLEMENT-0001",
+		"phased_information_submission_evidence":  "MCP Commissioner portal receipt",
 	}, &updateResult)
 	assert.Equal(t, "Updated MCP phased-information lifecycle", updateResult.Incident.Title)
+	assert.False(t, updateResult.Incident.CommissionerConfirmationPending)
+	assert.False(t, updateResult.Incident.PhasedInformationOverdue)
+	require.NotNil(t, updateResult.Incident.PhasedInformationSubmittedAt)
+	assert.Equal(t, commissionerNotifiedAt.Add(30*24*time.Hour), *updateResult.Incident.PhasedInformationSubmittedAt)
 
 	var transitionResult struct {
 		Incident incident `json:"incident"`
@@ -166,6 +181,34 @@ func TestMCP_MalaysiaPDPABreach_Lifecycle(t *testing.T) {
 		historyResult.History[0].ToStatus,
 		historyResult.History[1].ToStatus,
 	})
+
+	// Legacy MCP create input omitting phased_information_required defaults to false with no 30-day deadline.
+	var legacyCreateResult struct {
+		Incident incident `json:"incident"`
+	}
+	mc.CallToolInto("createMalaysiaPDPABreachIncident", map[string]any{
+		"organization_id":                     organizationID,
+		"title":                               "MCP legacy create without phased flag",
+		"discovered_at":                       awarenessAt.Add(-time.Hour).Format(time.RFC3339),
+		"awareness_at":                        awarenessAt.Format(time.RFC3339),
+		"affected_data_subjects":              1_001,
+		"affected_data_records":               1_001,
+		"personal_data_types":                 "Names and email addresses",
+		"potential_physical_harm":             false,
+		"potential_financial_loss":            false,
+		"potential_credit_or_property_damage": false,
+		"potential_illegal_use":               false,
+		"sensitive_personal_data":             false,
+		"potential_identity_fraud":            false,
+		"notification_decision":               "COMMISSIONER_ONLY",
+		"decision_rationale":                  "Complete initial filing via legacy MCP client.",
+		"commissioner_notified_at":            commissionerNotifiedAt.Format(time.RFC3339),
+		"commissioner_notification_reference": "MCP-DBN-LEGACY-0001",
+	}, &legacyCreateResult)
+	assert.False(t, legacyCreateResult.Incident.PhasedInformationRequired)
+	assert.Nil(t, legacyCreateResult.Incident.PhasedInformationDueAt)
+	assert.False(t, legacyCreateResult.Incident.PhasedInformationOverdue)
+	assert.True(t, legacyCreateResult.Incident.CommissionerConfirmationPending)
 }
 
 func TestMCP_MalaysiaPDPADPIAScreening_UpdateProcessingActivity(t *testing.T) {

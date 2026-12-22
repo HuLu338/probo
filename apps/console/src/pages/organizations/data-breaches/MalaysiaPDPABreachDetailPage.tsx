@@ -38,6 +38,9 @@ export const malaysiaPDPABreachDetailPageQuery = graphql`
     incident: node(id: $breachId) {
       __typename
       ... on MalaysiaPDPABreachIncident {
+        organization {
+          id
+        }
         title
         description
         status
@@ -66,11 +69,15 @@ export default function MalaysiaPDPABreachDetailPage({
 
   usePageTitle(
     data.incident?.__typename === "MalaysiaPDPABreachIncident"
+    && data.incident.organization.id === organizationId
       ? data.incident.title
       : t("detail.fallbackTitle"),
   );
 
-  if (data.incident?.__typename !== "MalaysiaPDPABreachIncident") {
+  if (
+    data.incident?.__typename !== "MalaysiaPDPABreachIncident"
+    || data.incident.organization.id !== organizationId
+  ) {
     throw new Error("PAGE_NOT_FOUND: breach incident not found");
   }
 

@@ -11,7 +11,11 @@
   "list": {
     "title": "Violations de données",
     "description": "Tenez le registre PDPA et les preuves de notification. {{count}} incident(s) enregistré(s).",
-    "actions": { "create": "Enregistrer une violation", "loadMore": "Afficher plus", "loading": "Chargement…" },
+    "actions": {
+      "create": "Enregistrer une violation",
+      "loadMore": "Afficher plus",
+      "loading": "Chargement…"
+    },
     "columns": {
       "incident": "Incident",
       "status": "Statut",
@@ -39,7 +43,12 @@
     "fallbackTitle": "Violation de données",
     "readOnly": "Vous disposez d’un accès en lecture seule à cet incident."
   },
-  "statuses": { "OPEN": "Ouvert", "ASSESSING": "En évaluation", "CONTAINED": "Maîtrisé", "CLOSED": "Clôturé" },
+  "statuses": {
+    "OPEN": "Ouvert",
+    "ASSESSING": "En évaluation",
+    "CONTAINED": "Maîtrisé",
+    "CLOSED": "Clôturé"
+  },
   "decisions": {
     "PENDING": "Décision en attente",
     "NOT_REQUIRED": "Notification non requise",
@@ -57,9 +66,12 @@
   },
   "deadlines": {
     "commissioner": "Notification au Commissaire (72 heures)",
+    "commissionerConfirmation": "Confirmation du Commissaire",
     "phasedInformation": "Informations complémentaires (30 jours)",
     "dataSubjects": "Notification des personnes (7 jours)",
     "completed": "Enregistré",
+    "confirmed": "Confirmé",
+    "awaitingConfirmation": "En attente de la confirmation du Commissaire",
     "overdue": "En retard",
     "pending": "En attente"
   },
@@ -76,6 +88,12 @@
     "decisionEvidence": "Preuve de la décision",
     "commissionerReference": "Référence de notification au Commissaire",
     "confirmationReference": "Référence de confirmation du Commissaire",
+    "commissionerConfirmationPending": "Confirmation du Commissaire en attente",
+    "phasedInformationDecision": "Informations complémentaires par étapes",
+    "phasedInformationRequired": "Complément requis",
+    "phasedInformationNotRequired": "Aucun complément requis",
+    "phasedInformationReference": "Référence du dépôt complémentaire",
+    "phasedInformationEvidence": "Preuve du dépôt complémentaire",
     "dataSubjectsEvidence": "Preuve de notification des personnes",
     "assessmentMetadata": "Évalué le {{date}} selon {{source}} (règle {{version}})."
   },
@@ -83,8 +101,12 @@
     "title": "Statut de l’incident",
     "description": "Faites progresser ou rouvrez l’incident. Chaque changement est ajouté à l’historique.",
     "readOnly": "Vous n’avez pas l’autorisation de modifier le statut.",
-    "closeRequirement": "Avant la clôture, consignez toutes les notifications requises par la recommandation ou la décision humaine.",
-    "fields": { "toStatus": "Passer à", "reason": "Motif", "reasonPlaceholder": "Pourquoi le statut change-t-il ?" },
+    "closeRequirement": "Avant la clôture, consignez toute notification requise, la confirmation du Commissaire, le dépôt complémentaire et la notification des personnes.",
+    "fields": {
+      "toStatus": "Passer à",
+      "reason": "Motif",
+      "reasonPlaceholder": "Pourquoi le statut change-t-il ?"
+    },
     "actions": { "update": "Mettre à jour", "updating": "Mise à jour…" }
   },
   "history": {
@@ -92,7 +114,12 @@
     "description": "{{count}} événement(s) de statut immuable(s).",
     "created": "Créé",
     "profile": "Profil …{{id}}",
-    "columns": { "transition": "Transition", "reason": "Motif", "changedAt": "Date", "changedBy": "Modifié par" }
+    "columns": {
+      "transition": "Transition",
+      "reason": "Motif",
+      "changedAt": "Date",
+      "changedBy": "Modifié par"
+    }
   },
   "form": {
     "incident": {
@@ -103,12 +130,30 @@
       "title": "Évaluation du préjudice important",
       "description": "Sélectionnez chaque conséquence potentielle étayée par les faits actuels.",
       "fields": {
-        "potentialPhysicalHarm": { "label": "Risque de préjudice physique", "help": "La violation peut entraîner des risques pour la sécurité ou l’intégrité physique." },
-        "potentialFinancialLoss": { "label": "Risque de perte financière", "help": "La violation peut exposer une personne au vol, à la fraude ou à une perte financière." },
-        "potentialCreditOrPropertyDamage": { "label": "Risque d’atteinte au crédit ou aux biens", "help": "La violation peut porter atteinte au crédit, aux biens ou à la situation financière." },
-        "potentialIllegalUse": { "label": "Risque d’utilisation illégale", "help": "Les données personnelles peuvent être utilisées à des fins illicites." },
-        "sensitivePersonalData": { "label": "Données personnelles sensibles", "help": "Les données concernées comprennent des données sensibles au sens de la PDPA." },
-        "potentialIdentityFraud": { "label": "Risque de fraude à l’identité", "help": "La violation peut permettre une usurpation ou une fraude à l’identité." }
+        "potentialPhysicalHarm": {
+          "label": "Risque de préjudice physique",
+          "help": "La violation peut entraîner des risques pour la sécurité ou l’intégrité physique."
+        },
+        "potentialFinancialLoss": {
+          "label": "Risque de perte financière",
+          "help": "La violation peut exposer une personne au vol, à la fraude ou à une perte financière."
+        },
+        "potentialCreditOrPropertyDamage": {
+          "label": "Risque d’atteinte au crédit ou aux biens",
+          "help": "La violation peut porter atteinte au crédit, aux biens ou à la situation financière."
+        },
+        "potentialIllegalUse": {
+          "label": "Risque d’utilisation illégale",
+          "help": "Les données personnelles peuvent être utilisées à des fins illicites."
+        },
+        "sensitivePersonalData": {
+          "label": "Données personnelles sensibles",
+          "help": "Les données concernées comprennent des données sensibles au sens de la PDPA."
+        },
+        "potentialIdentityFraud": {
+          "label": "Risque de fraude à l’identité",
+          "help": "La violation peut permettre une usurpation ou une fraude à l’identité."
+        }
       }
     },
     "decision": {
@@ -120,28 +165,97 @@
       "description": "Consignez l’envoi, la confirmation, les preuves de retard et la communication aux personnes concernées."
     },
     "fields": {
-      "title": { "label": "Titre de l’incident", "placeholder": "Accès non autorisé aux dossiers clients" },
-      "description": { "label": "Description", "placeholder": "Résumez les faits connus à ce jour." },
-      "occurredAt": { "label": "Date de survenance", "help": "Facultatif si l’heure exacte est inconnue." },
-      "discoveredAt": { "label": "Date de détection", "help": "Moment où l’organisation a détecté l’incident." },
-      "awarenessAt": { "label": "Date de prise de connaissance", "help": "Déclencheur réglementaire de l’échéance de 72 heures." },
-      "affectedDataSubjects": { "label": "Personnes concernées", "help": "Plus de 1 000 déclenche le critère d’échelle importante." },
-      "affectedDataRecords": { "label": "Enregistrements concernés", "help": "Nombre estimé d’enregistrements individuels." },
-      "personalDataTypes": { "label": "Types de données personnelles", "help": "Énumérez les catégories de données concernées." },
+      "title": {
+        "label": "Titre de l’incident",
+        "placeholder": "Accès non autorisé aux dossiers clients"
+      },
+      "description": {
+        "label": "Description",
+        "placeholder": "Résumez les faits connus à ce jour."
+      },
+      "occurredAt": {
+        "label": "Date de survenance",
+        "help": "Facultatif si l’heure exacte est inconnue."
+      },
+      "discoveredAt": {
+        "label": "Date de détection",
+        "help": "Moment où l’organisation a détecté l’incident."
+      },
+      "awarenessAt": {
+        "label": "Date de prise de connaissance",
+        "help": "Déclencheur réglementaire de l’échéance de 72 heures."
+      },
+      "affectedDataSubjects": {
+        "label": "Personnes concernées",
+        "help": "Plus de 1 000 déclenche le critère d’échelle importante."
+      },
+      "affectedDataRecords": {
+        "label": "Enregistrements concernés",
+        "help": "Nombre estimé d’enregistrements individuels."
+      },
+      "personalDataTypes": {
+        "label": "Types de données personnelles",
+        "help": "Énumérez les catégories de données concernées."
+      },
       "affectedSystem": { "label": "Système concerné" },
       "likelyConsequences": { "label": "Conséquences probables" },
-      "containmentActions": { "label": "Mesures de confinement et de remédiation" },
-      "notificationDecision": { "label": "Décision de notification", "help": "Il s’agit de la décision humaine autorisée, et non de la recommandation." },
-      "decisionRationale": { "label": "Justification de la décision", "help": "Obligatoire lorsqu’une décision autre qu’en attente est enregistrée." },
-      "decisionEvidence": { "label": "Preuve de la décision", "help": "Référencez les procès-verbaux, avis juridiques ou approbations." },
+      "containmentActions": {
+        "label": "Mesures de confinement et de remédiation"
+      },
+      "notificationDecision": {
+        "label": "Décision de notification",
+        "help": "Il s’agit de la décision humaine autorisée, et non de la recommandation."
+      },
+      "decisionRationale": {
+        "label": "Justification de la décision",
+        "help": "Obligatoire lorsqu’une décision autre qu’en attente est enregistrée."
+      },
+      "decisionEvidence": {
+        "label": "Preuve de la décision",
+        "help": "Référencez les procès-verbaux, avis juridiques ou approbations."
+      },
       "commissionerNotifiedAt": { "label": "Commissaire notifié le" },
-      "commissionerNotificationReference": { "label": "Référence de notification", "help": "Obligatoire lorsque la date d’envoi est enregistrée." },
-      "commissionerConfirmationReceivedAt": { "label": "Confirmation du Commissaire reçue le" },
-      "commissionerConfirmationReference": { "label": "Référence de confirmation" },
-      "delayedNotificationReason": { "label": "Motif du retard", "help": "Obligatoire si la notification intervient après 72 heures." },
-      "delayedNotificationEvidence": { "label": "Preuve du retard", "help": "Obligatoire avec le motif du retard." },
-      "dataSubjectsNotifiedAt": { "label": "Personnes concernées notifiées le" },
-      "dataSubjectsNotificationEvidence": { "label": "Preuve de notification des personnes", "help": "Obligatoire lorsque la date de notification est enregistrée." }
+      "commissionerNotificationReference": {
+        "label": "Référence de notification",
+        "help": "Obligatoire lorsque la date d’envoi est enregistrée."
+      },
+      "commissionerConfirmationReceivedAt": {
+        "label": "Confirmation du Commissaire reçue le"
+      },
+      "commissionerConfirmationReference": {
+        "label": "Référence de confirmation"
+      },
+      "phasedInformationRequired": {
+        "label": "Informations complémentaires requises",
+        "help": "Activez uniquement si le dépôt initial au Commissaire est incomplet et doit être complété sous 30 jours."
+      },
+      "phasedInformationSubmittedAt": {
+        "label": "Informations complémentaires déposées le",
+        "help": "Consignez la date réelle du dépôt, et non celle de la confirmation du Commissaire."
+      },
+      "phasedInformationSubmissionReference": {
+        "label": "Référence du dépôt complémentaire",
+        "help": "Obligatoire lorsque la date du dépôt complémentaire est consignée."
+      },
+      "phasedInformationSubmissionEvidence": {
+        "label": "Preuve du dépôt complémentaire",
+        "help": "Joignez ou référencez le reçu, formulaire ou toute autre preuve de dépôt."
+      },
+      "delayedNotificationReason": {
+        "label": "Motif du retard",
+        "help": "Obligatoire si la notification intervient après 72 heures."
+      },
+      "delayedNotificationEvidence": {
+        "label": "Preuve du retard",
+        "help": "Obligatoire avec le motif du retard."
+      },
+      "dataSubjectsNotifiedAt": {
+        "label": "Personnes concernées notifiées le"
+      },
+      "dataSubjectsNotificationEvidence": {
+        "label": "Preuve de notification des personnes",
+        "help": "Obligatoire lorsque la date de notification est enregistrée."
+      }
     },
     "validation": {
       "titleRequired": "Saisissez un titre.",
@@ -164,6 +278,9 @@
       "delayEvidenceRequired": "Ajoutez une preuve du motif du retard.",
       "confirmationRequiresNotification": "Enregistrez la notification avant sa confirmation.",
       "confirmationBeforeNotification": "La confirmation ne peut pas précéder la notification.",
+      "phasedInformationDecisionRequired": "Activez les informations complémentaires avant de consigner leur dépôt.",
+      "phasedInformationRequiresCommissioner": "Consignez la notification initiale au Commissaire avant le dépôt complémentaire.",
+      "phasedInformationBeforeCommissioner": "Le dépôt complémentaire ne peut pas précéder la notification initiale au Commissaire.",
       "dataSubjectsRequireCommissioner": "Enregistrez la notification au Commissaire avant celle des personnes.",
       "dataSubjectsBeforeCommissioner": "La notification des personnes ne peut pas précéder celle du Commissaire."
     }

@@ -182,6 +182,34 @@ export const description: INodeProperties[] = [
 				description: 'Updated categories of affected personal data',
 			},
 			{
+				displayName: 'Phased Information Required',
+				name: 'phasedInformationRequired',
+				type: 'boolean',
+				default: false,
+				description: 'Whether the initial Commissioner notification needs supplemental information within 30 days',
+			},
+			{
+				displayName: 'Phased Information Submission Evidence',
+				name: 'phasedInformationSubmissionEvidence',
+				type: 'string',
+				default: '',
+				description: 'Evidence supporting the phased-information submission',
+			},
+			{
+				displayName: 'Phased Information Submission Reference',
+				name: 'phasedInformationSubmissionReference',
+				type: 'string',
+				default: '',
+				description: 'Reference for the phased-information submission',
+			},
+			{
+				displayName: 'Phased Information Submitted At',
+				name: 'phasedInformationSubmittedAt',
+				type: 'dateTime',
+				default: '',
+				description: 'When the phased supplemental information was submitted',
+			},
+			{
 				displayName: 'Potential Credit or Property Damage',
 				name: 'potentialCreditOrPropertyDamage',
 				type: 'boolean',
@@ -243,6 +271,7 @@ export const description: INodeProperties[] = [
 			{ name: 'Commissioner Confirmation', value: 'commissionerConfirmation' },
 			{ name: 'Commissioner Notification', value: 'commissionerNotification' },
 			{ name: 'Data Subjects Notification', value: 'dataSubjectsNotification' },
+			{ name: 'Phased Information Submission', value: 'phasedInformationSubmission' },
 		],
 		default: [],
 		description: 'Optional recorded notification evidence to clear',
@@ -265,6 +294,11 @@ export async function execute(
 	if (clearFields.includes('commissionerConfirmation')) {
 		input.commissionerConfirmationReceivedAt = null;
 		input.commissionerConfirmationReference = null;
+	}
+	if (clearFields.includes('phasedInformationSubmission')) {
+		input.phasedInformationSubmittedAt = null;
+		input.phasedInformationSubmissionReference = null;
+		input.phasedInformationSubmissionEvidence = null;
 	}
 	if (clearFields.includes('dataSubjectsNotification')) {
 		input.dataSubjectsNotifiedAt = null;

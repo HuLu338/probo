@@ -80,11 +80,12 @@ func TestAssessBreachNotification(t *testing.T) {
 		commissionerNotifiedAt := awareAt.Add(24 * time.Hour)
 		assessment, err := malaysiapdpa.AssessBreachNotification(
 			malaysiapdpa.BreachAssessmentInput{
-				AwarenessAt:            awareAt,
-				AffectedDataSubjects:   25,
-				PotentialFinancialLoss: true,
-				SensitivePersonalData:  true,
-				CommissionerNotifiedAt: &commissionerNotifiedAt,
+				AwarenessAt:               awareAt,
+				AffectedDataSubjects:      25,
+				PotentialFinancialLoss:    true,
+				SensitivePersonalData:     true,
+				CommissionerNotifiedAt:    &commissionerNotifiedAt,
+				PhasedInformationRequired: true,
 			},
 		)
 		require.NoError(t, err)
@@ -106,6 +107,23 @@ func TestAssessBreachNotification(t *testing.T) {
 		assert.Equal(t, commissionerNotifiedAt.Add(7*24*time.Hour), *assessment.DataSubjectNotificationDueAt)
 		require.NotNil(t, assessment.PhasedInformationDueAt)
 		assert.Equal(t, commissionerNotifiedAt.Add(30*24*time.Hour), *assessment.PhasedInformationDueAt)
+	})
+
+	t.Run("does not create phased-information deadline for a complete initial notification", func(t *testing.T) {
+		t.Parallel()
+
+		commissionerNotifiedAt := awareAt.Add(time.Hour)
+		assessment, err := malaysiapdpa.AssessBreachNotification(
+			malaysiapdpa.BreachAssessmentInput{
+				AwarenessAt:            awareAt,
+				AffectedDataSubjects:   25,
+				PotentialFinancialLoss: true,
+				CommissionerNotifiedAt: &commissionerNotifiedAt,
+			},
+		)
+		require.NoError(t, err)
+
+		assert.Nil(t, assessment.PhasedInformationDueAt)
 	})
 
 	t.Run("human confirmation activates deadlines without changing recommendation", func(t *testing.T) {

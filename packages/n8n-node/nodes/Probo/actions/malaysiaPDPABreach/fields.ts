@@ -56,8 +56,13 @@ export const incidentFields = `
 	commissionerNotificationReference
 	commissionerConfirmationReceivedAt
 	commissionerConfirmationReference
+	commissionerConfirmationPending
+	phasedInformationRequired
 	phasedInformationDueAt
 	phasedInformationOverdue
+	phasedInformationSubmittedAt
+	phasedInformationSubmissionReference
+	phasedInformationSubmissionEvidence
 	delayedNotificationReason
 	delayedNotificationEvidence
 	dataSubjectsNotificationDueAt
