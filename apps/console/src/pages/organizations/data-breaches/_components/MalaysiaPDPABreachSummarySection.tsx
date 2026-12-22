@@ -49,8 +49,13 @@ const incidentFragment = graphql`
     commissionerNotificationReference
     commissionerConfirmationReceivedAt
     commissionerConfirmationReference
+    commissionerConfirmationPending
+    phasedInformationRequired
     phasedInformationDueAt
     phasedInformationOverdue
+    phasedInformationSubmittedAt
+    phasedInformationSubmissionReference
+    phasedInformationSubmissionEvidence
     dataSubjectsNotificationDueAt
     dataSubjectsNotificationOverdue
     dataSubjectsNotifiedAt
@@ -87,13 +92,21 @@ export function MalaysiaPDPABreachSummarySection({
           {!incident.significantHarm && !incident.significantScale && (
             <Badge variant="success">{t("summary.noTrigger")}</Badge>
           )}
+          {incident.commissionerConfirmationPending && (
+            <Badge variant="warning">
+              {t("summary.commissionerConfirmationPending")}
+            </Badge>
+          )}
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-3">
         <DecisionBlock
           label={t("summary.recommendation")}
           decision={incident.notificationRecommendation}
+        />
+        <PhasedInformationDecisionBlock
+          required={incident.phasedInformationRequired}
         />
         <DecisionBlock
           label={t("summary.recordedDecision")}
@@ -112,17 +125,22 @@ export function MalaysiaPDPABreachSummarySection({
         </div>
       )}
 
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <DeadlineBlock
           label={t("deadlines.commissioner")}
           dueAt={incident.commissionerNotificationDueAt}
           completedAt={incident.commissionerNotifiedAt}
           overdue={incident.commissionerNotificationOverdue}
         />
+        <CommissionerConfirmationBlock
+          notifiedAt={incident.commissionerNotifiedAt}
+          receivedAt={incident.commissionerConfirmationReceivedAt}
+          pending={incident.commissionerConfirmationPending}
+        />
         <DeadlineBlock
           label={t("deadlines.phasedInformation")}
           dueAt={incident.phasedInformationDueAt}
-          completedAt={incident.commissionerConfirmationReceivedAt}
+          completedAt={incident.phasedInformationSubmittedAt}
           overdue={incident.phasedInformationOverdue}
         />
         <DeadlineBlock
@@ -148,8 +166,10 @@ export function MalaysiaPDPABreachSummarySection({
 
       {(incident.commissionerNotificationReference
         || incident.commissionerConfirmationReference
+        || incident.phasedInformationSubmissionReference
+        || incident.phasedInformationSubmissionEvidence
         || incident.dataSubjectsNotificationEvidence) && (
-        <div className="grid gap-4 border-t border-border-low pt-4 md:grid-cols-3">
+        <div className="grid gap-4 border-t border-border-low pt-4 md:grid-cols-2 lg:grid-cols-3">
           <TextBlock
             label={t("summary.commissionerReference")}
             value={incident.commissionerNotificationReference}
@@ -157,6 +177,14 @@ export function MalaysiaPDPABreachSummarySection({
           <TextBlock
             label={t("summary.confirmationReference")}
             value={incident.commissionerConfirmationReference}
+          />
+          <TextBlock
+            label={t("summary.phasedInformationReference")}
+            value={incident.phasedInformationSubmissionReference}
+          />
+          <TextBlock
+            label={t("summary.phasedInformationEvidence")}
+            value={incident.phasedInformationSubmissionEvidence}
           />
           <TextBlock
             label={t("summary.dataSubjectsEvidence")}
@@ -190,6 +218,57 @@ function DecisionBlock({ decision, label }: DecisionBlockProps) {
       <Badge variant={getBreachDecisionBadgeVariant(decision)}>
         {t(`decisions.${decision}`)}
       </Badge>
+    </div>
+  );
+}
+
+function PhasedInformationDecisionBlock({ required }: { required: boolean }) {
+  const { t } = useTranslation("organizations/data-breaches");
+
+  return (
+    <div className="space-y-2 rounded-xl bg-subtle p-4">
+      <p className="text-xs font-medium text-txt-tertiary">
+        {t("summary.phasedInformationDecision")}
+      </p>
+      <Badge variant={required ? "warning" : "success"}>
+        {required
+          ? t("summary.phasedInformationRequired")
+          : t("summary.phasedInformationNotRequired")}
+      </Badge>
+    </div>
+  );
+}
+
+interface CommissionerConfirmationBlockProps {
+  notifiedAt: string | null | undefined;
+  pending: boolean;
+  receivedAt: string | null | undefined;
+}
+
+function CommissionerConfirmationBlock({
+  notifiedAt,
+  pending,
+  receivedAt,
+}: CommissionerConfirmationBlockProps) {
+  const { i18n, t } = useTranslation("organizations/data-breaches");
+  let content: ReactNode = t("common.notApplicable");
+  let badge: ReactNode;
+
+  if (receivedAt) {
+    content = dateTimeFormat(i18n.language, receivedAt);
+    badge = <Badge variant="success">{t("deadlines.confirmed")}</Badge>;
+  } else if (notifiedAt && pending) {
+    content = t("deadlines.awaitingConfirmation");
+    badge = <Badge variant="warning">{t("deadlines.pending")}</Badge>;
+  }
+
+  return (
+    <div className="space-y-2 rounded-xl border border-border-low p-4">
+      <p className="text-xs font-medium text-txt-tertiary">
+        {t("deadlines.commissionerConfirmation")}
+      </p>
+      <p className="text-sm font-medium">{content}</p>
+      {badge}
     </div>
   );
 }

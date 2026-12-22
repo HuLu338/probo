@@ -301,6 +301,11 @@ func generateConfig(opts configOptions) (string, error) {
 		disableSignup = "true"
 	}
 
+	acmeDirectory := os.Getenv("PROBOD_ACME_DIRECTORY")
+	if acmeDirectory == "" {
+		acmeDirectory = "https://localhost:9000/acme/acme/directory"
+	}
+
 	env := map[string]string{
 		// Required.
 		"PROBOD_ENCRYPTION_KEY":            "thisisnotasecretAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
@@ -367,7 +372,7 @@ func generateConfig(opts configOptions) (string, error) {
 
 		// Custom domains.
 		"PROBOD_CUSTOM_DOMAINS_CNAME_TARGET": "custom.test.getprobo.com",
-		"PROBOD_ACME_DIRECTORY":              "https://localhost:9000/acme/acme/directory",
+		"PROBOD_ACME_DIRECTORY":              acmeDirectory,
 		"PROBOD_ACME_EMAIL":                  "admin@test.getprobo.com",
 	}
 

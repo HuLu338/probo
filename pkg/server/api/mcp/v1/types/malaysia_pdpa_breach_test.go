@@ -35,16 +35,16 @@ func TestNewMalaysiaPDPABreachIncident_PhasedInformationOverdue(t *testing.T) {
 
 	commissionerNotifiedAt := time.Date(2000, time.January, 1, 12, 0, 0, 0, time.UTC)
 	phasedInformationDueAt := commissionerNotifiedAt.Add(30 * 24 * time.Hour)
-	confirmationAfterDeadline := phasedInformationDueAt.Add(time.Second)
+	submissionAfterDeadline := phasedInformationDueAt.Add(time.Second)
 
 	tests := []struct {
-		name                   string
-		confirmationReceivedAt *time.Time
-		expectedOverdue        bool
+		name            string
+		submittedAt     *time.Time
+		expectedOverdue bool
 	}{
-		{name: "unconfirmed after deadline", confirmationReceivedAt: nil, expectedOverdue: true},
-		{name: "confirmed exactly at deadline", confirmationReceivedAt: &phasedInformationDueAt, expectedOverdue: false},
-		{name: "confirmed one second after deadline", confirmationReceivedAt: &confirmationAfterDeadline, expectedOverdue: true},
+		{name: "not submitted after deadline", submittedAt: nil, expectedOverdue: true},
+		{name: "submitted exactly at deadline", submittedAt: &phasedInformationDueAt, expectedOverdue: false},
+		{name: "submitted one second after deadline", submittedAt: &submissionAfterDeadline, expectedOverdue: true},
 	}
 
 	for _, tt := range tests {
@@ -54,11 +54,12 @@ func TestNewMalaysiaPDPABreachIncident_PhasedInformationOverdue(t *testing.T) {
 				t.Parallel()
 
 				incident := types.NewMalaysiaPDPABreachIncident(&coredata.MalaysiaPDPABreachIncident{
-					AwarenessAt:                        commissionerNotifiedAt.Add(-24 * time.Hour),
-					AffectedDataSubjects:               1_001,
-					NotificationDecision:               coredata.MalaysiaPDPABreachNotificationDecisionCommissionerOnly,
-					CommissionerNotifiedAt:             &commissionerNotifiedAt,
-					CommissionerConfirmationReceivedAt: tt.confirmationReceivedAt,
+					AwarenessAt:                  commissionerNotifiedAt.Add(-24 * time.Hour),
+					AffectedDataSubjects:         1_001,
+					NotificationDecision:         coredata.MalaysiaPDPABreachNotificationDecisionCommissionerOnly,
+					CommissionerNotifiedAt:       &commissionerNotifiedAt,
+					PhasedInformationRequired:    true,
+					PhasedInformationSubmittedAt: tt.submittedAt,
 				})
 
 				require.NotNil(t, incident.PhasedInformationDueAt)
@@ -66,5 +67,37 @@ func TestNewMalaysiaPDPABreachIncident_PhasedInformationOverdue(t *testing.T) {
 				assert.Equal(t, tt.expectedOverdue, incident.PhasedInformationOverdue)
 			},
 		)
+	}
+}
+
+func TestNewMalaysiaPDPABreachIncident_CommissionerConfirmationPending(t *testing.T) {
+	t.Parallel()
+
+	commissionerNotifiedAt := time.Date(2026, time.August, 25, 9, 0, 0, 0, time.UTC)
+	confirmationReceivedAt := commissionerNotifiedAt.Add(time.Hour)
+
+	tests := []struct {
+		name                   string
+		commissionerNotifiedAt *time.Time
+		confirmationReceivedAt *time.Time
+		expectedPending        bool
+	}{
+		{name: "not submitted", expectedPending: false},
+		{name: "submitted without confirmation", commissionerNotifiedAt: &commissionerNotifiedAt, expectedPending: true},
+		{name: "confirmation received", commissionerNotifiedAt: &commissionerNotifiedAt, confirmationReceivedAt: &confirmationReceivedAt, expectedPending: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			incident := types.NewMalaysiaPDPABreachIncident(&coredata.MalaysiaPDPABreachIncident{
+				AwarenessAt:                        commissionerNotifiedAt.Add(-time.Hour),
+				CommissionerNotifiedAt:             tt.commissionerNotifiedAt,
+				CommissionerConfirmationReceivedAt: tt.confirmationReceivedAt,
+			})
+
+			assert.Equal(t, tt.expectedPending, incident.CommissionerConfirmationPending)
+		})
 	}
 }

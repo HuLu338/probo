@@ -66,9 +66,12 @@
   },
   "deadlines": {
     "commissioner": "Commissioner notification (72 hours)",
+    "commissionerConfirmation": "Commissioner confirmation",
     "phasedInformation": "Phased information (30 days)",
     "dataSubjects": "Data-subject notification (7 days)",
     "completed": "Recorded",
+    "confirmed": "Confirmed",
+    "awaitingConfirmation": "Awaiting Commissioner confirmation",
     "overdue": "Overdue",
     "pending": "Pending"
   },
@@ -85,6 +88,12 @@
     "decisionEvidence": "Decision evidence",
     "commissionerReference": "Commissioner notification reference",
     "confirmationReference": "Commissioner confirmation reference",
+    "commissionerConfirmationPending": "Commissioner confirmation pending",
+    "phasedInformationDecision": "Phased supplemental information",
+    "phasedInformationRequired": "Supplement required",
+    "phasedInformationNotRequired": "Complete initial filing",
+    "phasedInformationReference": "Supplemental submission reference",
+    "phasedInformationEvidence": "Supplemental submission evidence",
     "dataSubjectsEvidence": "Data-subject notification evidence",
     "assessmentMetadata": "Assessed {{date}} using {{source}} (rule {{version}})."
   },
@@ -92,7 +101,7 @@
     "title": "Incident status",
     "description": "Advance or reopen the incident. Every change is appended to the status history.",
     "readOnly": "You do not have permission to change the incident status.",
-    "closeRequirement": "Before closing, record every notification required by the system recommendation or the authorized human decision.",
+    "closeRequirement": "Before closing, record every required notification, Commissioner confirmation, phased supplemental submission, and data-subject notice.",
     "fields": {
       "toStatus": "Move to",
       "reason": "Reason",
@@ -159,28 +168,93 @@
       "description": "Record submission, confirmation, late-notification evidence, and data-subject communication."
     },
     "fields": {
-      "title": { "label": "Incident title", "placeholder": "Unauthorized access to customer records" },
-      "description": { "label": "Description", "placeholder": "Summarize what happened and what is currently known." },
-      "occurredAt": { "label": "Occurred at", "help": "Optional when the exact occurrence time is unknown." },
-      "discoveredAt": { "label": "Discovered at", "help": "When the organization first detected the incident." },
-      "awarenessAt": { "label": "Awareness at", "help": "The regulatory trigger used for the 72-hour deadline." },
-      "affectedDataSubjects": { "label": "Affected data subjects", "help": "More than 1,000 triggers the significant-scale test." },
-      "affectedDataRecords": { "label": "Affected data records", "help": "Estimated number of individual records involved." },
-      "personalDataTypes": { "label": "Personal data types", "help": "List the categories of personal data involved." },
+      "title": {
+        "label": "Incident title",
+        "placeholder": "Unauthorized access to customer records"
+      },
+      "description": {
+        "label": "Description",
+        "placeholder": "Summarize what happened and what is currently known."
+      },
+      "occurredAt": {
+        "label": "Occurred at",
+        "help": "Optional when the exact occurrence time is unknown."
+      },
+      "discoveredAt": {
+        "label": "Discovered at",
+        "help": "When the organization first detected the incident."
+      },
+      "awarenessAt": {
+        "label": "Awareness at",
+        "help": "The regulatory trigger used for the 72-hour deadline."
+      },
+      "affectedDataSubjects": {
+        "label": "Affected data subjects",
+        "help": "More than 1,000 triggers the significant-scale test."
+      },
+      "affectedDataRecords": {
+        "label": "Affected data records",
+        "help": "Estimated number of individual records involved."
+      },
+      "personalDataTypes": {
+        "label": "Personal data types",
+        "help": "List the categories of personal data involved."
+      },
       "affectedSystem": { "label": "Affected system" },
       "likelyConsequences": { "label": "Likely consequences" },
       "containmentActions": { "label": "Containment and remediation actions" },
-      "notificationDecision": { "label": "Notification decision", "help": "This is the authorized human decision, not the system recommendation." },
-      "decisionRationale": { "label": "Decision rationale", "help": "Required after a decision other than pending is recorded." },
-      "decisionEvidence": { "label": "Decision evidence", "help": "Reference minutes, legal advice, approvals, or other supporting evidence." },
+      "notificationDecision": {
+        "label": "Notification decision",
+        "help": "This is the authorized human decision, not the system recommendation."
+      },
+      "decisionRationale": {
+        "label": "Decision rationale",
+        "help": "Required after a decision other than pending is recorded."
+      },
+      "decisionEvidence": {
+        "label": "Decision evidence",
+        "help": "Reference minutes, legal advice, approvals, or other supporting evidence."
+      },
       "commissionerNotifiedAt": { "label": "Commissioner notified at" },
-      "commissionerNotificationReference": { "label": "Commissioner notification reference", "help": "Required when the submission time is recorded." },
-      "commissionerConfirmationReceivedAt": { "label": "Commissioner confirmation received at" },
-      "commissionerConfirmationReference": { "label": "Commissioner confirmation reference" },
-      "delayedNotificationReason": { "label": "Late-notification reason", "help": "Required when notification occurs more than 72 hours after awareness." },
-      "delayedNotificationEvidence": { "label": "Late-notification evidence", "help": "Required together with the late-notification reason." },
+      "commissionerNotificationReference": {
+        "label": "Commissioner notification reference",
+        "help": "Required when the submission time is recorded."
+      },
+      "commissionerConfirmationReceivedAt": {
+        "label": "Commissioner confirmation received at"
+      },
+      "commissionerConfirmationReference": {
+        "label": "Commissioner confirmation reference"
+      },
+      "phasedInformationRequired": {
+        "label": "Phased supplemental information required",
+        "help": "Enable only when the initial Commissioner filing is incomplete and additional information must be submitted within 30 days."
+      },
+      "phasedInformationSubmittedAt": {
+        "label": "Supplemental information submitted at",
+        "help": "Record the actual submission time, not the Commissioner confirmation time."
+      },
+      "phasedInformationSubmissionReference": {
+        "label": "Supplemental submission reference",
+        "help": "Required when the supplemental submission time is recorded."
+      },
+      "phasedInformationSubmissionEvidence": {
+        "label": "Supplemental submission evidence",
+        "help": "Attach or reference the receipt, form, or other evidence of submission."
+      },
+      "delayedNotificationReason": {
+        "label": "Late-notification reason",
+        "help": "Required when notification occurs more than 72 hours after awareness."
+      },
+      "delayedNotificationEvidence": {
+        "label": "Late-notification evidence",
+        "help": "Required together with the late-notification reason."
+      },
       "dataSubjectsNotifiedAt": { "label": "Data subjects notified at" },
-      "dataSubjectsNotificationEvidence": { "label": "Data-subject notification evidence", "help": "Required when the data-subject notification time is recorded." }
+      "dataSubjectsNotificationEvidence": {
+        "label": "Data-subject notification evidence",
+        "help": "Required when the data-subject notification time is recorded."
+      }
     },
     "validation": {
       "titleRequired": "Enter an incident title.",
@@ -203,6 +277,9 @@
       "delayEvidenceRequired": "Add evidence supporting the late-notification reason.",
       "confirmationRequiresNotification": "Record the Commissioner notification before its confirmation.",
       "confirmationBeforeNotification": "Confirmation cannot be before Commissioner notification.",
+      "phasedInformationDecisionRequired": "Enable phased supplemental information before recording its submission.",
+      "phasedInformationRequiresCommissioner": "Record the initial Commissioner notification before the supplemental submission.",
+      "phasedInformationBeforeCommissioner": "Supplemental information cannot be submitted before the initial Commissioner notification.",
       "dataSubjectsRequireCommissioner": "Record the Commissioner notification before notifying data subjects.",
       "dataSubjectsBeforeCommissioner": "Data-subject notification cannot be before Commissioner notification."
     }

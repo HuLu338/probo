@@ -106,6 +106,13 @@ export function MalaysiaPDPABreachTransitionForm({
             reason: reason.trim() || null,
           },
         },
+        updater(store) {
+          const connection = store.get(connectionId);
+          const currentCount: unknown = connection?.getValue("totalCount");
+          if (connection && typeof currentCount === "number") {
+            connection.setValue(currentCount + 1, "totalCount");
+          }
+        },
       });
       const nextAllowed = getAllowedBreachStatusTransitions(
         response.transitionMalaysiaPDPABreachStatus.incident.status,

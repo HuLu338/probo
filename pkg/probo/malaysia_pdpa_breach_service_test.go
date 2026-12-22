@@ -98,6 +98,63 @@ func TestCreateMalaysiaPDPABreachRequestValidate(t *testing.T) {
 		require.True(t, ok)
 		assert.NotEmpty(t, validationErrors.ByField("data_subjects_notified_at"))
 	})
+
+	t.Run("requires phased-information decision before submission evidence", func(t *testing.T) {
+		t.Parallel()
+
+		req := validCreateMalaysiaPDPABreachRequest()
+		submittedAt := req.AwarenessAt.Add(2 * time.Hour)
+		reference := "DBN supplement 42"
+		evidence := "Submission receipt"
+		req.PhasedInformationSubmittedAt = &submittedAt
+		req.PhasedInformationSubmissionReference = &reference
+		req.PhasedInformationSubmissionEvidence = &evidence
+
+		err := req.Validate()
+		require.Error(t, err)
+		validationErrors, ok := err.(validator.ValidationErrors)
+		require.True(t, ok)
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_required"))
+	})
+
+	t.Run("accepts complete phased-information submission", func(t *testing.T) {
+		t.Parallel()
+
+		req := validCreateMalaysiaPDPABreachRequest()
+		commissionerNotifiedAt := req.AwarenessAt.Add(time.Hour)
+		submittedAt := commissionerNotifiedAt.Add(24 * time.Hour)
+		reference := "DBN supplement 42"
+		evidence := "Submission receipt"
+		notificationReference := "DBN initial 42"
+		req.CommissionerNotifiedAt = &commissionerNotifiedAt
+		req.CommissionerNotificationReference = &notificationReference
+		req.PhasedInformationRequired = true
+		req.PhasedInformationSubmittedAt = &submittedAt
+		req.PhasedInformationSubmissionReference = &reference
+		req.PhasedInformationSubmissionEvidence = &evidence
+
+		assert.NoError(t, req.Validate())
+	})
+
+	t.Run("requires reference and evidence with phased-information submission", func(t *testing.T) {
+		t.Parallel()
+
+		req := validCreateMalaysiaPDPABreachRequest()
+		commissionerNotifiedAt := req.AwarenessAt.Add(time.Hour)
+		submittedAt := commissionerNotifiedAt.Add(24 * time.Hour)
+		notificationReference := "DBN initial 42"
+		req.CommissionerNotifiedAt = &commissionerNotifiedAt
+		req.CommissionerNotificationReference = &notificationReference
+		req.PhasedInformationRequired = true
+		req.PhasedInformationSubmittedAt = &submittedAt
+
+		err := req.Validate()
+		require.Error(t, err)
+		validationErrors, ok := err.(validator.ValidationErrors)
+		require.True(t, ok)
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_submission_reference"))
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_submission_evidence"))
+	})
 }
 
 func TestValidateMalaysiaPDPABreachIncidentRequiresLateEvidence(t *testing.T) {
@@ -177,7 +234,7 @@ func TestValidateMalaysiaPDPABreachClosure(t *testing.T) {
 	t.Run("requires both notices for significant harm", func(t *testing.T) {
 		t.Parallel()
 
-		notifiedAt := time.Now()
+		notifiedAt := time.Date(2026, time.August, 25, 9, 0, 0, 0, time.UTC)
 		incident := &coredata.MalaysiaPDPABreachIncident{
 			NotificationRecommendation: coredata.MalaysiaPDPABreachNotificationDecisionCommissionerAndDataSubjects,
 			NotificationDecision:       coredata.MalaysiaPDPABreachNotificationDecisionCommissionerAndDataSubjects,
@@ -189,21 +246,146 @@ func TestValidateMalaysiaPDPABreachClosure(t *testing.T) {
 		validationErrors, ok := err.(validator.ValidationErrors)
 		require.True(t, ok)
 		assert.Empty(t, validationErrors.ByField("commissioner_notified_at"))
+		assert.NotEmpty(t, validationErrors.ByField("commissioner_confirmation_received_at"))
 		assert.NotEmpty(t, validationErrors.ByField("data_subjects_notified_at"))
+	})
+
+	t.Run("rejects closure while Commissioner confirmation is pending", func(t *testing.T) {
+		t.Parallel()
+
+		notifiedAt := time.Date(2026, time.August, 25, 9, 0, 0, 0, time.UTC)
+		incident := &coredata.MalaysiaPDPABreachIncident{
+			NotificationRecommendation: coredata.MalaysiaPDPABreachNotificationDecisionCommissionerOnly,
+			NotificationDecision:       coredata.MalaysiaPDPABreachNotificationDecisionCommissionerOnly,
+			CommissionerNotifiedAt:     &notifiedAt,
+		}
+
+		err := validateMalaysiaPDPABreachClosure(incident)
+		require.Error(t, err)
+		validationErrors, ok := err.(validator.ValidationErrors)
+		require.True(t, ok)
+		assert.NotEmpty(t, validationErrors.ByField("commissioner_confirmation_received_at"))
+		assert.NotEmpty(t, validationErrors.ByField("commissioner_confirmation_reference"))
+	})
+
+	t.Run("requires phased-information submission and evidence before closure", func(t *testing.T) {
+		t.Parallel()
+
+		notifiedAt := time.Date(2026, time.August, 25, 9, 0, 0, 0, time.UTC)
+		confirmationAt := notifiedAt.Add(time.Hour)
+		confirmationReference := "Commissioner confirmation 42"
+		incident := &coredata.MalaysiaPDPABreachIncident{
+			NotificationRecommendation:         coredata.MalaysiaPDPABreachNotificationDecisionCommissionerOnly,
+			NotificationDecision:               coredata.MalaysiaPDPABreachNotificationDecisionCommissionerOnly,
+			CommissionerNotifiedAt:             &notifiedAt,
+			CommissionerConfirmationReceivedAt: &confirmationAt,
+			CommissionerConfirmationReference:  &confirmationReference,
+			PhasedInformationRequired:          true,
+		}
+
+		err := validateMalaysiaPDPABreachClosure(incident)
+		require.Error(t, err)
+		validationErrors, ok := err.(validator.ValidationErrors)
+		require.True(t, ok)
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_submitted_at"))
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_submission_reference"))
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_submission_evidence"))
 	})
 
 	t.Run("allows closure when required notices are recorded", func(t *testing.T) {
 		t.Parallel()
 
-		notifiedAt := time.Now()
+		notifiedAt := time.Date(2026, time.August, 25, 9, 0, 0, 0, time.UTC)
+		confirmationAt := notifiedAt.Add(30 * time.Minute)
 		dataSubjectsNotifiedAt := notifiedAt.Add(time.Hour)
+		confirmationReference := "Commissioner confirmation 42"
 		incident := &coredata.MalaysiaPDPABreachIncident{
-			NotificationRecommendation: coredata.MalaysiaPDPABreachNotificationDecisionCommissionerAndDataSubjects,
-			NotificationDecision:       coredata.MalaysiaPDPABreachNotificationDecisionCommissionerAndDataSubjects,
-			CommissionerNotifiedAt:     &notifiedAt,
-			DataSubjectsNotifiedAt:     &dataSubjectsNotifiedAt,
+			NotificationRecommendation:         coredata.MalaysiaPDPABreachNotificationDecisionCommissionerAndDataSubjects,
+			NotificationDecision:               coredata.MalaysiaPDPABreachNotificationDecisionCommissionerAndDataSubjects,
+			CommissionerNotifiedAt:             &notifiedAt,
+			CommissionerConfirmationReceivedAt: &confirmationAt,
+			CommissionerConfirmationReference:  &confirmationReference,
+			DataSubjectsNotifiedAt:             &dataSubjectsNotifiedAt,
 		}
 
 		assert.NoError(t, validateMalaysiaPDPABreachClosure(incident))
+	})
+}
+
+func TestValidateMalaysiaPDPABreachClosure_EnforcedOnClosedIncidentUpdate(t *testing.T) {
+	t.Parallel()
+
+	discoveredAt := time.Date(2026, time.August, 25, 8, 0, 0, 0, time.UTC)
+	awarenessAt := discoveredAt.Add(time.Hour)
+	notifiedAt := awarenessAt.Add(time.Hour)
+	confirmationAt := notifiedAt.Add(30 * time.Minute)
+	submittedAt := notifiedAt.Add(24 * time.Hour)
+	rationale := "Significant scale requires Commissioner notification."
+	notificationReference := "DBN-001"
+	confirmationReference := "DBN-CONFIRM-001"
+	submissionReference := "DBN-SUPP-001"
+	submissionEvidence := "SPDP supplemental receipt"
+
+	newClosedIncident := func() *coredata.MalaysiaPDPABreachIncident {
+		return &coredata.MalaysiaPDPABreachIncident{
+			Title:                                "Closed breach incident",
+			DiscoveredAt:                         discoveredAt,
+			AwarenessAt:                          awarenessAt,
+			AffectedDataSubjects:                 1_001,
+			AffectedDataRecords:                  1_001,
+			PersonalDataTypes:                    "Names and email addresses",
+			SignificantScale:                     true,
+			NotificationRecommendation:           coredata.MalaysiaPDPABreachNotificationDecisionCommissionerOnly,
+			NotificationDecision:                 coredata.MalaysiaPDPABreachNotificationDecisionCommissionerOnly,
+			DecisionRationale:                    &rationale,
+			CommissionerNotifiedAt:               &notifiedAt,
+			CommissionerNotificationReference:    &notificationReference,
+			CommissionerConfirmationReceivedAt:   &confirmationAt,
+			CommissionerConfirmationReference:    &confirmationReference,
+			PhasedInformationRequired:            true,
+			PhasedInformationSubmittedAt:         &submittedAt,
+			PhasedInformationSubmissionReference: &submissionReference,
+			PhasedInformationSubmissionEvidence:  &submissionEvidence,
+			Status:                               coredata.MalaysiaPDPABreachStatusClosed,
+		}
+	}
+
+	t.Run("allows updating metadata on closed incident when closure evidence stays intact", func(t *testing.T) {
+		t.Parallel()
+
+		incident := newClosedIncident()
+		assert.NoError(t, validateUpdatedMalaysiaPDPABreachIncident(incident))
+	})
+
+	t.Run("rejects clearing Commissioner confirmation on closed incident", func(t *testing.T) {
+		t.Parallel()
+
+		incident := newClosedIncident()
+		incident.CommissionerConfirmationReceivedAt = nil
+		incident.CommissionerConfirmationReference = nil
+
+		err := validateUpdatedMalaysiaPDPABreachIncident(incident)
+		require.Error(t, err)
+		validationErrors, ok := err.(validator.ValidationErrors)
+		require.True(t, ok)
+		assert.NotEmpty(t, validationErrors.ByField("commissioner_confirmation_received_at"))
+		assert.NotEmpty(t, validationErrors.ByField("commissioner_confirmation_reference"))
+	})
+
+	t.Run("rejects clearing required phased submission on closed incident", func(t *testing.T) {
+		t.Parallel()
+
+		incident := newClosedIncident()
+		incident.PhasedInformationSubmittedAt = nil
+		incident.PhasedInformationSubmissionReference = nil
+		incident.PhasedInformationSubmissionEvidence = nil
+
+		err := validateUpdatedMalaysiaPDPABreachIncident(incident)
+		require.Error(t, err)
+		validationErrors, ok := err.(validator.ValidationErrors)
+		require.True(t, ok)
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_submitted_at"))
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_submission_reference"))
+		assert.NotEmpty(t, validationErrors.ByField("phased_information_submission_evidence"))
 	})
 }

@@ -40,69 +40,77 @@ type MalaysiaPDPABreachService struct {
 
 type (
 	CreateMalaysiaPDPABreachRequest struct {
-		OrganizationID                     gid.GID
-		Title                              string
-		Description                        *string
-		OccurredAt                         *time.Time
-		DiscoveredAt                       time.Time
-		AwarenessAt                        time.Time
-		AffectedDataSubjects               int64
-		AffectedDataRecords                int64
-		PersonalDataTypes                  string
-		AffectedSystem                     *string
-		LikelyConsequences                 *string
-		ContainmentActions                 *string
-		PotentialPhysicalHarm              bool
-		PotentialFinancialLoss             bool
-		PotentialCreditOrPropertyDamage    bool
-		PotentialIllegalUse                bool
-		SensitivePersonalData              bool
-		PotentialIdentityFraud             bool
-		NotificationDecision               coredata.MalaysiaPDPABreachNotificationDecision
-		DecisionRationale                  *string
-		DecisionEvidence                   *string
-		CommissionerNotifiedAt             *time.Time
-		CommissionerNotificationReference  *string
-		CommissionerConfirmationReceivedAt *time.Time
-		CommissionerConfirmationReference  *string
-		DelayedNotificationReason          *string
-		DelayedNotificationEvidence        *string
-		DataSubjectsNotifiedAt             *time.Time
-		DataSubjectsNotificationEvidence   *string
-		ActorProfileID                     gid.GID
+		OrganizationID                       gid.GID
+		Title                                string
+		Description                          *string
+		OccurredAt                           *time.Time
+		DiscoveredAt                         time.Time
+		AwarenessAt                          time.Time
+		AffectedDataSubjects                 int64
+		AffectedDataRecords                  int64
+		PersonalDataTypes                    string
+		AffectedSystem                       *string
+		LikelyConsequences                   *string
+		ContainmentActions                   *string
+		PotentialPhysicalHarm                bool
+		PotentialFinancialLoss               bool
+		PotentialCreditOrPropertyDamage      bool
+		PotentialIllegalUse                  bool
+		SensitivePersonalData                bool
+		PotentialIdentityFraud               bool
+		NotificationDecision                 coredata.MalaysiaPDPABreachNotificationDecision
+		DecisionRationale                    *string
+		DecisionEvidence                     *string
+		CommissionerNotifiedAt               *time.Time
+		CommissionerNotificationReference    *string
+		CommissionerConfirmationReceivedAt   *time.Time
+		CommissionerConfirmationReference    *string
+		PhasedInformationRequired            bool
+		PhasedInformationSubmittedAt         *time.Time
+		PhasedInformationSubmissionReference *string
+		PhasedInformationSubmissionEvidence  *string
+		DelayedNotificationReason            *string
+		DelayedNotificationEvidence          *string
+		DataSubjectsNotifiedAt               *time.Time
+		DataSubjectsNotificationEvidence     *string
+		ActorProfileID                       gid.GID
 	}
 
 	UpdateMalaysiaPDPABreachRequest struct {
-		ID                                 gid.GID
-		Title                              *string
-		Description                        **string
-		OccurredAt                         **time.Time
-		DiscoveredAt                       *time.Time
-		AwarenessAt                        *time.Time
-		AffectedDataSubjects               *int64
-		AffectedDataRecords                *int64
-		PersonalDataTypes                  *string
-		AffectedSystem                     **string
-		LikelyConsequences                 **string
-		ContainmentActions                 **string
-		PotentialPhysicalHarm              *bool
-		PotentialFinancialLoss             *bool
-		PotentialCreditOrPropertyDamage    *bool
-		PotentialIllegalUse                *bool
-		SensitivePersonalData              *bool
-		PotentialIdentityFraud             *bool
-		NotificationDecision               *coredata.MalaysiaPDPABreachNotificationDecision
-		DecisionRationale                  **string
-		DecisionEvidence                   **string
-		CommissionerNotifiedAt             **time.Time
-		CommissionerNotificationReference  **string
-		CommissionerConfirmationReceivedAt **time.Time
-		CommissionerConfirmationReference  **string
-		DelayedNotificationReason          **string
-		DelayedNotificationEvidence        **string
-		DataSubjectsNotifiedAt             **time.Time
-		DataSubjectsNotificationEvidence   **string
-		ActorProfileID                     gid.GID
+		ID                                   gid.GID
+		Title                                *string
+		Description                          **string
+		OccurredAt                           **time.Time
+		DiscoveredAt                         *time.Time
+		AwarenessAt                          *time.Time
+		AffectedDataSubjects                 *int64
+		AffectedDataRecords                  *int64
+		PersonalDataTypes                    *string
+		AffectedSystem                       **string
+		LikelyConsequences                   **string
+		ContainmentActions                   **string
+		PotentialPhysicalHarm                *bool
+		PotentialFinancialLoss               *bool
+		PotentialCreditOrPropertyDamage      *bool
+		PotentialIllegalUse                  *bool
+		SensitivePersonalData                *bool
+		PotentialIdentityFraud               *bool
+		NotificationDecision                 *coredata.MalaysiaPDPABreachNotificationDecision
+		DecisionRationale                    **string
+		DecisionEvidence                     **string
+		CommissionerNotifiedAt               **time.Time
+		CommissionerNotificationReference    **string
+		CommissionerConfirmationReceivedAt   **time.Time
+		CommissionerConfirmationReference    **string
+		PhasedInformationRequired            *bool
+		PhasedInformationSubmittedAt         **time.Time
+		PhasedInformationSubmissionReference **string
+		PhasedInformationSubmissionEvidence  **string
+		DelayedNotificationReason            **string
+		DelayedNotificationEvidence          **string
+		DataSubjectsNotifiedAt               **time.Time
+		DataSubjectsNotificationEvidence     **string
+		ActorProfileID                       gid.GID
 	}
 
 	TransitionMalaysiaPDPABreachStatusRequest struct {
@@ -130,6 +138,8 @@ func (req *CreateMalaysiaPDPABreachRequest) Validate() error {
 	v.Check(req.DecisionEvidence, "decision_evidence", validator.SafeText(ContentMaxLength))
 	v.Check(req.CommissionerNotificationReference, "commissioner_notification_reference", validator.SafeTextNoNewLine(TitleMaxLength))
 	v.Check(req.CommissionerConfirmationReference, "commissioner_confirmation_reference", validator.SafeTextNoNewLine(TitleMaxLength))
+	v.Check(req.PhasedInformationSubmissionReference, "phased_information_submission_reference", validator.SafeTextNoNewLine(TitleMaxLength))
+	v.Check(req.PhasedInformationSubmissionEvidence, "phased_information_submission_evidence", validator.SafeText(ContentMaxLength))
 	v.Check(req.DelayedNotificationReason, "delayed_notification_reason", validator.SafeText(ContentMaxLength))
 	v.Check(req.DelayedNotificationEvidence, "delayed_notification_evidence", validator.SafeText(ContentMaxLength))
 	v.Check(req.DataSubjectsNotificationEvidence, "data_subjects_notification_evidence", validator.SafeText(ContentMaxLength))
@@ -144,6 +154,10 @@ func (req *CreateMalaysiaPDPABreachRequest) Validate() error {
 		req.CommissionerNotificationReference,
 		req.CommissionerConfirmationReceivedAt,
 		req.CommissionerConfirmationReference,
+		req.PhasedInformationRequired,
+		req.PhasedInformationSubmittedAt,
+		req.PhasedInformationSubmissionReference,
+		req.PhasedInformationSubmissionEvidence,
 		req.DataSubjectsNotifiedAt,
 		req.DataSubjectsNotificationEvidence,
 	)
@@ -172,6 +186,8 @@ func (req *UpdateMalaysiaPDPABreachRequest) Validate() error {
 	v.Check(req.DecisionEvidence, "decision_evidence", validator.SafeText(ContentMaxLength))
 	v.Check(req.CommissionerNotificationReference, "commissioner_notification_reference", validator.SafeTextNoNewLine(TitleMaxLength))
 	v.Check(req.CommissionerConfirmationReference, "commissioner_confirmation_reference", validator.SafeTextNoNewLine(TitleMaxLength))
+	v.Check(req.PhasedInformationSubmissionReference, "phased_information_submission_reference", validator.SafeTextNoNewLine(TitleMaxLength))
+	v.Check(req.PhasedInformationSubmissionEvidence, "phased_information_submission_evidence", validator.SafeText(ContentMaxLength))
 	v.Check(req.DelayedNotificationReason, "delayed_notification_reason", validator.SafeText(ContentMaxLength))
 	v.Check(req.DelayedNotificationEvidence, "delayed_notification_evidence", validator.SafeText(ContentMaxLength))
 	v.Check(req.DataSubjectsNotificationEvidence, "data_subjects_notification_evidence", validator.SafeText(ContentMaxLength))
@@ -284,6 +300,7 @@ func (s *MalaysiaPDPABreachService) Create(
 		req.SensitivePersonalData,
 		req.PotentialIdentityFraud,
 		req.CommissionerNotifiedAt,
+		req.PhasedInformationRequired,
 		req.NotificationDecision,
 	)
 	if err != nil {
@@ -292,44 +309,48 @@ func (s *MalaysiaPDPABreachService) Create(
 
 	now := time.Now()
 	incident := &coredata.MalaysiaPDPABreachIncident{
-		ID:                                 gid.New(scope.GetTenantID(), coredata.MalaysiaPDPABreachIncidentEntityType),
-		OrganizationID:                     req.OrganizationID,
-		Title:                              req.Title,
-		Description:                        req.Description,
-		OccurredAt:                         req.OccurredAt,
-		DiscoveredAt:                       req.DiscoveredAt,
-		AwarenessAt:                        req.AwarenessAt,
-		AffectedDataSubjects:               req.AffectedDataSubjects,
-		AffectedDataRecords:                req.AffectedDataRecords,
-		PersonalDataTypes:                  req.PersonalDataTypes,
-		AffectedSystem:                     req.AffectedSystem,
-		LikelyConsequences:                 req.LikelyConsequences,
-		ContainmentActions:                 req.ContainmentActions,
-		PotentialPhysicalHarm:              req.PotentialPhysicalHarm,
-		PotentialFinancialLoss:             req.PotentialFinancialLoss,
-		PotentialCreditOrPropertyDamage:    req.PotentialCreditOrPropertyDamage,
-		PotentialIllegalUse:                req.PotentialIllegalUse,
-		SensitivePersonalData:              req.SensitivePersonalData,
-		PotentialIdentityFraud:             req.PotentialIdentityFraud,
-		NotificationDecision:               req.NotificationDecision,
-		DecisionRationale:                  req.DecisionRationale,
-		DecisionEvidence:                   req.DecisionEvidence,
-		AssessedByProfileID:                req.ActorProfileID,
-		AssessedAt:                         now,
-		RuleVersion:                        malaysiapdpa.BreachNotificationRuleVersion,
-		RuleSource:                         malaysiapdpa.BreachNotificationRuleSource,
-		CommissionerNotifiedAt:             req.CommissionerNotifiedAt,
-		CommissionerNotificationReference:  req.CommissionerNotificationReference,
-		CommissionerConfirmationReceivedAt: req.CommissionerConfirmationReceivedAt,
-		CommissionerConfirmationReference:  req.CommissionerConfirmationReference,
-		DelayedNotificationReason:          req.DelayedNotificationReason,
-		DelayedNotificationEvidence:        req.DelayedNotificationEvidence,
-		DataSubjectsNotifiedAt:             req.DataSubjectsNotifiedAt,
-		DataSubjectsNotificationEvidence:   req.DataSubjectsNotificationEvidence,
-		Status:                             coredata.MalaysiaPDPABreachStatusOpen,
-		CreatedByProfileID:                 req.ActorProfileID,
-		CreatedAt:                          now,
-		UpdatedAt:                          now,
+		ID:                                   gid.New(scope.GetTenantID(), coredata.MalaysiaPDPABreachIncidentEntityType),
+		OrganizationID:                       req.OrganizationID,
+		Title:                                req.Title,
+		Description:                          req.Description,
+		OccurredAt:                           req.OccurredAt,
+		DiscoveredAt:                         req.DiscoveredAt,
+		AwarenessAt:                          req.AwarenessAt,
+		AffectedDataSubjects:                 req.AffectedDataSubjects,
+		AffectedDataRecords:                  req.AffectedDataRecords,
+		PersonalDataTypes:                    req.PersonalDataTypes,
+		AffectedSystem:                       req.AffectedSystem,
+		LikelyConsequences:                   req.LikelyConsequences,
+		ContainmentActions:                   req.ContainmentActions,
+		PotentialPhysicalHarm:                req.PotentialPhysicalHarm,
+		PotentialFinancialLoss:               req.PotentialFinancialLoss,
+		PotentialCreditOrPropertyDamage:      req.PotentialCreditOrPropertyDamage,
+		PotentialIllegalUse:                  req.PotentialIllegalUse,
+		SensitivePersonalData:                req.SensitivePersonalData,
+		PotentialIdentityFraud:               req.PotentialIdentityFraud,
+		NotificationDecision:                 req.NotificationDecision,
+		DecisionRationale:                    req.DecisionRationale,
+		DecisionEvidence:                     req.DecisionEvidence,
+		AssessedByProfileID:                  req.ActorProfileID,
+		AssessedAt:                           now,
+		RuleVersion:                          malaysiapdpa.BreachNotificationRuleVersion,
+		RuleSource:                           malaysiapdpa.BreachNotificationRuleSource,
+		CommissionerNotifiedAt:               req.CommissionerNotifiedAt,
+		CommissionerNotificationReference:    req.CommissionerNotificationReference,
+		CommissionerConfirmationReceivedAt:   req.CommissionerConfirmationReceivedAt,
+		CommissionerConfirmationReference:    req.CommissionerConfirmationReference,
+		PhasedInformationRequired:            req.PhasedInformationRequired,
+		PhasedInformationSubmittedAt:         req.PhasedInformationSubmittedAt,
+		PhasedInformationSubmissionReference: req.PhasedInformationSubmissionReference,
+		PhasedInformationSubmissionEvidence:  req.PhasedInformationSubmissionEvidence,
+		DelayedNotificationReason:            req.DelayedNotificationReason,
+		DelayedNotificationEvidence:          req.DelayedNotificationEvidence,
+		DataSubjectsNotifiedAt:               req.DataSubjectsNotifiedAt,
+		DataSubjectsNotificationEvidence:     req.DataSubjectsNotificationEvidence,
+		Status:                               coredata.MalaysiaPDPABreachStatusOpen,
+		CreatedByProfileID:                   req.ActorProfileID,
+		CreatedAt:                            now,
+		UpdatedAt:                            now,
 	}
 	applyMalaysiaPDPABreachAssessment(incident, assessment)
 
@@ -405,6 +426,7 @@ func (s *MalaysiaPDPABreachService) Update(
 			incident.SensitivePersonalData,
 			incident.PotentialIdentityFraud,
 			incident.CommissionerNotifiedAt,
+			incident.PhasedInformationRequired,
 			incident.NotificationDecision,
 		)
 		if err != nil {
@@ -418,7 +440,7 @@ func (s *MalaysiaPDPABreachService) Update(
 		incident.RuleSource = malaysiapdpa.BreachNotificationRuleSource
 		incident.UpdatedAt = incident.AssessedAt
 
-		if err := validateMalaysiaPDPABreachIncident(incident); err != nil {
+		if err := validateUpdatedMalaysiaPDPABreachIncident(incident); err != nil {
 			return err
 		}
 
@@ -662,6 +684,22 @@ func mergeMalaysiaPDPABreachUpdate(incident *coredata.MalaysiaPDPABreachIncident
 		incident.CommissionerConfirmationReference = *req.CommissionerConfirmationReference
 	}
 
+	if req.PhasedInformationRequired != nil {
+		incident.PhasedInformationRequired = *req.PhasedInformationRequired
+	}
+
+	if req.PhasedInformationSubmittedAt != nil {
+		incident.PhasedInformationSubmittedAt = *req.PhasedInformationSubmittedAt
+	}
+
+	if req.PhasedInformationSubmissionReference != nil {
+		incident.PhasedInformationSubmissionReference = *req.PhasedInformationSubmissionReference
+	}
+
+	if req.PhasedInformationSubmissionEvidence != nil {
+		incident.PhasedInformationSubmissionEvidence = *req.PhasedInformationSubmissionEvidence
+	}
+
 	if req.DelayedNotificationReason != nil {
 		incident.DelayedNotificationReason = *req.DelayedNotificationReason
 	}
@@ -689,6 +727,7 @@ func assessMalaysiaPDPABreach(
 	sensitivePersonalData bool,
 	potentialIdentityFraud bool,
 	commissionerNotifiedAt *time.Time,
+	phasedInformationRequired bool,
 	notificationDecision coredata.MalaysiaPDPABreachNotificationDecision,
 ) (malaysiapdpa.BreachAssessment, error) {
 	return malaysiapdpa.AssessBreachNotification(malaysiapdpa.BreachAssessmentInput{
@@ -701,6 +740,7 @@ func assessMalaysiaPDPABreach(
 		SensitivePersonalData:           sensitivePersonalData,
 		PotentialIdentityFraud:          potentialIdentityFraud,
 		CommissionerNotifiedAt:          commissionerNotifiedAt,
+		PhasedInformationRequired:       phasedInformationRequired,
 		HumanCommissionerNotification: notificationDecision == coredata.MalaysiaPDPABreachNotificationDecisionCommissionerOnly ||
 			notificationDecision == coredata.MalaysiaPDPABreachNotificationDecisionCommissionerAndDataSubjects,
 		HumanDataSubjectNotification: notificationDecision == coredata.MalaysiaPDPABreachNotificationDecisionCommissionerAndDataSubjects,
@@ -716,6 +756,18 @@ func applyMalaysiaPDPABreachAssessment(incident *coredata.MalaysiaPDPABreachInci
 	for index, reason := range assessment.Reasons {
 		incident.NotificationReasons[index] = string(reason)
 	}
+}
+
+func validateUpdatedMalaysiaPDPABreachIncident(incident *coredata.MalaysiaPDPABreachIncident) error {
+	if err := validateMalaysiaPDPABreachIncident(incident); err != nil {
+		return err
+	}
+
+	if incident.Status == coredata.MalaysiaPDPABreachStatusClosed {
+		return validateMalaysiaPDPABreachClosure(incident)
+	}
+
+	return nil
 }
 
 func validateMalaysiaPDPABreachIncident(incident *coredata.MalaysiaPDPABreachIncident) error {
@@ -734,6 +786,8 @@ func validateMalaysiaPDPABreachIncident(incident *coredata.MalaysiaPDPABreachInc
 	v.Check(incident.DecisionEvidence, "decision_evidence", validator.SafeText(ContentMaxLength))
 	v.Check(incident.CommissionerNotificationReference, "commissioner_notification_reference", validator.SafeTextNoNewLine(TitleMaxLength))
 	v.Check(incident.CommissionerConfirmationReference, "commissioner_confirmation_reference", validator.SafeTextNoNewLine(TitleMaxLength))
+	v.Check(incident.PhasedInformationSubmissionReference, "phased_information_submission_reference", validator.SafeTextNoNewLine(TitleMaxLength))
+	v.Check(incident.PhasedInformationSubmissionEvidence, "phased_information_submission_evidence", validator.SafeText(ContentMaxLength))
 	v.Check(incident.DelayedNotificationReason, "delayed_notification_reason", validator.SafeText(ContentMaxLength))
 	v.Check(incident.DelayedNotificationEvidence, "delayed_notification_evidence", validator.SafeText(ContentMaxLength))
 	v.Check(incident.DataSubjectsNotificationEvidence, "data_subjects_notification_evidence", validator.SafeText(ContentMaxLength))
@@ -747,6 +801,10 @@ func validateMalaysiaPDPABreachIncident(incident *coredata.MalaysiaPDPABreachInc
 		incident.CommissionerNotificationReference,
 		incident.CommissionerConfirmationReceivedAt,
 		incident.CommissionerConfirmationReference,
+		incident.PhasedInformationRequired,
+		incident.PhasedInformationSubmittedAt,
+		incident.PhasedInformationSubmissionReference,
+		incident.PhasedInformationSubmissionEvidence,
 		incident.DataSubjectsNotifiedAt,
 		incident.DataSubjectsNotificationEvidence,
 	)
@@ -780,6 +838,10 @@ func validateMalaysiaPDPABreachTimeline(
 	commissionerNotificationReference *string,
 	commissionerConfirmationReceivedAt *time.Time,
 	commissionerConfirmationReference *string,
+	phasedInformationRequired bool,
+	phasedInformationSubmittedAt *time.Time,
+	phasedInformationSubmissionReference *string,
+	phasedInformationSubmissionEvidence *string,
 	dataSubjectsNotifiedAt *time.Time,
 	dataSubjectsNotificationEvidence *string,
 ) {
@@ -827,6 +889,36 @@ func validateMalaysiaPDPABreachTimeline(
 		addMalaysiaPDPABreachValidationError(v, commissionerConfirmationReference, "commissioner_confirmation_reference", "requires commissioner_confirmation_received_at")
 	}
 
+	if !phasedInformationRequired {
+		if phasedInformationSubmittedAt != nil || phasedInformationSubmissionReference != nil || phasedInformationSubmissionEvidence != nil {
+			addMalaysiaPDPABreachValidationError(v, phasedInformationRequired, "phased_information_required", "must be enabled before phased-information submission is recorded")
+		}
+	} else {
+		if phasedInformationSubmittedAt != nil {
+			if commissionerNotifiedAt == nil {
+				addMalaysiaPDPABreachValidationError(v, phasedInformationSubmittedAt, "phased_information_submitted_at", "requires commissioner_notified_at")
+			} else if phasedInformationSubmittedAt.Before(*commissionerNotifiedAt) {
+				addMalaysiaPDPABreachValidationError(v, phasedInformationSubmittedAt, "phased_information_submitted_at", "must not be before commissioner_notified_at")
+			}
+
+			if isBlank(phasedInformationSubmissionReference) {
+				addMalaysiaPDPABreachValidationError(v, phasedInformationSubmissionReference, "phased_information_submission_reference", "is required when phased_information_submitted_at is recorded")
+			}
+
+			if isBlank(phasedInformationSubmissionEvidence) {
+				addMalaysiaPDPABreachValidationError(v, phasedInformationSubmissionEvidence, "phased_information_submission_evidence", "is required when phased_information_submitted_at is recorded")
+			}
+		}
+
+		if phasedInformationSubmissionReference != nil && phasedInformationSubmittedAt == nil {
+			addMalaysiaPDPABreachValidationError(v, phasedInformationSubmissionReference, "phased_information_submission_reference", "requires phased_information_submitted_at")
+		}
+
+		if phasedInformationSubmissionEvidence != nil && phasedInformationSubmittedAt == nil {
+			addMalaysiaPDPABreachValidationError(v, phasedInformationSubmissionEvidence, "phased_information_submission_evidence", "requires phased_information_submitted_at")
+		}
+	}
+
 	if dataSubjectsNotifiedAt != nil {
 		if commissionerNotifiedAt == nil {
 			addMalaysiaPDPABreachValidationError(v, dataSubjectsNotifiedAt, "data_subjects_notified_at", "requires commissioner_notified_at")
@@ -871,6 +963,28 @@ func validateMalaysiaPDPABreachClosure(incident *coredata.MalaysiaPDPABreachInci
 		incident.NotificationDecision == coredata.MalaysiaPDPABreachNotificationDecisionCommissionerAndDataSubjects
 	if commissionerRequired && incident.CommissionerNotifiedAt == nil {
 		addMalaysiaPDPABreachValidationError(v, incident.CommissionerNotifiedAt, "commissioner_notified_at", "must be recorded before the incident can be closed")
+	}
+
+	if commissionerRequired && incident.CommissionerConfirmationReceivedAt == nil {
+		addMalaysiaPDPABreachValidationError(v, incident.CommissionerConfirmationReceivedAt, "commissioner_confirmation_received_at", "must be recorded before the incident can be closed")
+	}
+
+	if commissionerRequired && isBlank(incident.CommissionerConfirmationReference) {
+		addMalaysiaPDPABreachValidationError(v, incident.CommissionerConfirmationReference, "commissioner_confirmation_reference", "must be recorded before the incident can be closed")
+	}
+
+	if incident.PhasedInformationRequired {
+		if incident.PhasedInformationSubmittedAt == nil {
+			addMalaysiaPDPABreachValidationError(v, incident.PhasedInformationSubmittedAt, "phased_information_submitted_at", "must be recorded before the incident can be closed")
+		}
+
+		if isBlank(incident.PhasedInformationSubmissionReference) {
+			addMalaysiaPDPABreachValidationError(v, incident.PhasedInformationSubmissionReference, "phased_information_submission_reference", "must be recorded before the incident can be closed")
+		}
+
+		if isBlank(incident.PhasedInformationSubmissionEvidence) {
+			addMalaysiaPDPABreachValidationError(v, incident.PhasedInformationSubmissionEvidence, "phased_information_submission_evidence", "must be recorded before the incident can be closed")
+		}
 	}
 
 	dataSubjectsRequired := incident.NotificationRecommendation == coredata.MalaysiaPDPABreachNotificationDecisionCommissionerAndDataSubjects ||

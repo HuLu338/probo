@@ -36,48 +36,52 @@ import (
 
 type (
 	MalaysiaPDPABreachIncident struct {
-		ID                                 gid.GID                                `db:"id"`
-		OrganizationID                     gid.GID                                `db:"organization_id"`
-		Title                              string                                 `db:"title"`
-		Description                        *string                                `db:"description"`
-		OccurredAt                         *time.Time                             `db:"occurred_at"`
-		DiscoveredAt                       time.Time                              `db:"discovered_at"`
-		AwarenessAt                        time.Time                              `db:"awareness_at"`
-		AffectedDataSubjects               int64                                  `db:"affected_data_subjects"`
-		AffectedDataRecords                int64                                  `db:"affected_data_records"`
-		PersonalDataTypes                  string                                 `db:"personal_data_types"`
-		AffectedSystem                     *string                                `db:"affected_system"`
-		LikelyConsequences                 *string                                `db:"likely_consequences"`
-		ContainmentActions                 *string                                `db:"containment_actions"`
-		PotentialPhysicalHarm              bool                                   `db:"potential_physical_harm"`
-		PotentialFinancialLoss             bool                                   `db:"potential_financial_loss"`
-		PotentialCreditOrPropertyDamage    bool                                   `db:"potential_credit_or_property_damage"`
-		PotentialIllegalUse                bool                                   `db:"potential_illegal_use"`
-		SensitivePersonalData              bool                                   `db:"sensitive_personal_data"`
-		PotentialIdentityFraud             bool                                   `db:"potential_identity_fraud"`
-		SignificantHarm                    bool                                   `db:"significant_harm"`
-		SignificantScale                   bool                                   `db:"significant_scale"`
-		NotificationRecommendation         MalaysiaPDPABreachNotificationDecision `db:"notification_recommendation"`
-		NotificationReasons                []string                               `db:"notification_reasons"`
-		NotificationDecision               MalaysiaPDPABreachNotificationDecision `db:"notification_decision"`
-		DecisionRationale                  *string                                `db:"decision_rationale"`
-		DecisionEvidence                   *string                                `db:"decision_evidence"`
-		AssessedByProfileID                gid.GID                                `db:"assessed_by_profile_id"`
-		AssessedAt                         time.Time                              `db:"assessed_at"`
-		RuleVersion                        string                                 `db:"rule_version"`
-		RuleSource                         string                                 `db:"rule_source"`
-		CommissionerNotifiedAt             *time.Time                             `db:"commissioner_notified_at"`
-		CommissionerNotificationReference  *string                                `db:"commissioner_notification_reference"`
-		CommissionerConfirmationReceivedAt *time.Time                             `db:"commissioner_confirmation_received_at"`
-		CommissionerConfirmationReference  *string                                `db:"commissioner_confirmation_reference"`
-		DelayedNotificationReason          *string                                `db:"delayed_notification_reason"`
-		DelayedNotificationEvidence        *string                                `db:"delayed_notification_evidence"`
-		DataSubjectsNotifiedAt             *time.Time                             `db:"data_subjects_notified_at"`
-		DataSubjectsNotificationEvidence   *string                                `db:"data_subjects_notification_evidence"`
-		Status                             MalaysiaPDPABreachStatus               `db:"status"`
-		CreatedByProfileID                 gid.GID                                `db:"created_by_profile_id"`
-		CreatedAt                          time.Time                              `db:"created_at"`
-		UpdatedAt                          time.Time                              `db:"updated_at"`
+		ID                                   gid.GID                                `db:"id"`
+		OrganizationID                       gid.GID                                `db:"organization_id"`
+		Title                                string                                 `db:"title"`
+		Description                          *string                                `db:"description"`
+		OccurredAt                           *time.Time                             `db:"occurred_at"`
+		DiscoveredAt                         time.Time                              `db:"discovered_at"`
+		AwarenessAt                          time.Time                              `db:"awareness_at"`
+		AffectedDataSubjects                 int64                                  `db:"affected_data_subjects"`
+		AffectedDataRecords                  int64                                  `db:"affected_data_records"`
+		PersonalDataTypes                    string                                 `db:"personal_data_types"`
+		AffectedSystem                       *string                                `db:"affected_system"`
+		LikelyConsequences                   *string                                `db:"likely_consequences"`
+		ContainmentActions                   *string                                `db:"containment_actions"`
+		PotentialPhysicalHarm                bool                                   `db:"potential_physical_harm"`
+		PotentialFinancialLoss               bool                                   `db:"potential_financial_loss"`
+		PotentialCreditOrPropertyDamage      bool                                   `db:"potential_credit_or_property_damage"`
+		PotentialIllegalUse                  bool                                   `db:"potential_illegal_use"`
+		SensitivePersonalData                bool                                   `db:"sensitive_personal_data"`
+		PotentialIdentityFraud               bool                                   `db:"potential_identity_fraud"`
+		SignificantHarm                      bool                                   `db:"significant_harm"`
+		SignificantScale                     bool                                   `db:"significant_scale"`
+		NotificationRecommendation           MalaysiaPDPABreachNotificationDecision `db:"notification_recommendation"`
+		NotificationReasons                  []string                               `db:"notification_reasons"`
+		NotificationDecision                 MalaysiaPDPABreachNotificationDecision `db:"notification_decision"`
+		DecisionRationale                    *string                                `db:"decision_rationale"`
+		DecisionEvidence                     *string                                `db:"decision_evidence"`
+		AssessedByProfileID                  gid.GID                                `db:"assessed_by_profile_id"`
+		AssessedAt                           time.Time                              `db:"assessed_at"`
+		RuleVersion                          string                                 `db:"rule_version"`
+		RuleSource                           string                                 `db:"rule_source"`
+		CommissionerNotifiedAt               *time.Time                             `db:"commissioner_notified_at"`
+		CommissionerNotificationReference    *string                                `db:"commissioner_notification_reference"`
+		CommissionerConfirmationReceivedAt   *time.Time                             `db:"commissioner_confirmation_received_at"`
+		CommissionerConfirmationReference    *string                                `db:"commissioner_confirmation_reference"`
+		PhasedInformationRequired            bool                                   `db:"phased_information_required"`
+		PhasedInformationSubmittedAt         *time.Time                             `db:"phased_information_submitted_at"`
+		PhasedInformationSubmissionReference *string                                `db:"phased_information_submission_reference"`
+		PhasedInformationSubmissionEvidence  *string                                `db:"phased_information_submission_evidence"`
+		DelayedNotificationReason            *string                                `db:"delayed_notification_reason"`
+		DelayedNotificationEvidence          *string                                `db:"delayed_notification_evidence"`
+		DataSubjectsNotifiedAt               *time.Time                             `db:"data_subjects_notified_at"`
+		DataSubjectsNotificationEvidence     *string                                `db:"data_subjects_notification_evidence"`
+		Status                               MalaysiaPDPABreachStatus               `db:"status"`
+		CreatedByProfileID                   gid.GID                                `db:"created_by_profile_id"`
+		CreatedAt                            time.Time                              `db:"created_at"`
+		UpdatedAt                            time.Time                              `db:"updated_at"`
 	}
 
 	MalaysiaPDPABreachIncidents []*MalaysiaPDPABreachIncident
@@ -118,6 +122,10 @@ const malaysiaPDPABreachIncidentColumns = `
     commissioner_notification_reference,
     commissioner_confirmation_received_at,
     commissioner_confirmation_reference,
+    phased_information_required,
+    phased_information_submitted_at,
+    phased_information_submission_reference,
+    phased_information_submission_evidence,
     delayed_notification_reason,
     delayed_notification_evidence,
     data_subjects_notified_at,
@@ -270,6 +278,8 @@ INSERT INTO malaysia_pdpa_breach_incidents (
     assessed_by_profile_id, assessed_at, rule_version, rule_source,
     commissioner_notified_at, commissioner_notification_reference,
     commissioner_confirmation_received_at, commissioner_confirmation_reference,
+    phased_information_required, phased_information_submitted_at,
+    phased_information_submission_reference, phased_information_submission_evidence,
     delayed_notification_reason, delayed_notification_evidence,
     data_subjects_notified_at, data_subjects_notification_evidence, status,
     created_by_profile_id, created_at, updated_at
@@ -285,6 +295,8 @@ INSERT INTO malaysia_pdpa_breach_incidents (
     @assessed_by_profile_id, @assessed_at, @rule_version, @rule_source,
     @commissioner_notified_at, @commissioner_notification_reference,
     @commissioner_confirmation_received_at, @commissioner_confirmation_reference,
+    @phased_information_required, @phased_information_submitted_at,
+    @phased_information_submission_reference, @phased_information_submission_evidence,
     @delayed_notification_reason, @delayed_notification_evidence,
     @data_subjects_notified_at, @data_subjects_notification_evidence, @status,
     @created_by_profile_id, @created_at, @updated_at
@@ -333,6 +345,10 @@ UPDATE malaysia_pdpa_breach_incidents SET
     commissioner_notification_reference = @commissioner_notification_reference,
     commissioner_confirmation_received_at = @commissioner_confirmation_received_at,
     commissioner_confirmation_reference = @commissioner_confirmation_reference,
+    phased_information_required = @phased_information_required,
+    phased_information_submitted_at = @phased_information_submitted_at,
+    phased_information_submission_reference = @phased_information_submission_reference,
+    phased_information_submission_evidence = @phased_information_submission_evidence,
     delayed_notification_reason = @delayed_notification_reason,
     delayed_notification_evidence = @delayed_notification_evidence,
     data_subjects_notified_at = @data_subjects_notified_at,
@@ -378,49 +394,53 @@ func (i *MalaysiaPDPABreachIncident) UpdateStatus(ctx context.Context, conn pg.T
 
 func (i *MalaysiaPDPABreachIncident) insertSQLArguments(scope Scoper) pgx.StrictNamedArgs {
 	args := pgx.StrictNamedArgs{
-		"id":                                    i.ID,
-		"tenant_id":                             scope.GetTenantID(),
-		"organization_id":                       i.OrganizationID,
-		"title":                                 i.Title,
-		"description":                           i.Description,
-		"occurred_at":                           i.OccurredAt,
-		"discovered_at":                         i.DiscoveredAt,
-		"awareness_at":                          i.AwarenessAt,
-		"affected_data_subjects":                i.AffectedDataSubjects,
-		"affected_data_records":                 i.AffectedDataRecords,
-		"personal_data_types":                   i.PersonalDataTypes,
-		"affected_system":                       i.AffectedSystem,
-		"likely_consequences":                   i.LikelyConsequences,
-		"containment_actions":                   i.ContainmentActions,
-		"potential_physical_harm":               i.PotentialPhysicalHarm,
-		"potential_financial_loss":              i.PotentialFinancialLoss,
-		"potential_credit_or_property_damage":   i.PotentialCreditOrPropertyDamage,
-		"potential_illegal_use":                 i.PotentialIllegalUse,
-		"sensitive_personal_data":               i.SensitivePersonalData,
-		"potential_identity_fraud":              i.PotentialIdentityFraud,
-		"significant_harm":                      i.SignificantHarm,
-		"significant_scale":                     i.SignificantScale,
-		"notification_recommendation":           i.NotificationRecommendation,
-		"notification_reasons":                  i.NotificationReasons,
-		"notification_decision":                 i.NotificationDecision,
-		"decision_rationale":                    i.DecisionRationale,
-		"decision_evidence":                     i.DecisionEvidence,
-		"assessed_by_profile_id":                i.AssessedByProfileID,
-		"assessed_at":                           i.AssessedAt,
-		"rule_version":                          i.RuleVersion,
-		"rule_source":                           i.RuleSource,
-		"commissioner_notified_at":              i.CommissionerNotifiedAt,
-		"commissioner_notification_reference":   i.CommissionerNotificationReference,
-		"commissioner_confirmation_received_at": i.CommissionerConfirmationReceivedAt,
-		"commissioner_confirmation_reference":   i.CommissionerConfirmationReference,
-		"delayed_notification_reason":           i.DelayedNotificationReason,
-		"delayed_notification_evidence":         i.DelayedNotificationEvidence,
-		"data_subjects_notified_at":             i.DataSubjectsNotifiedAt,
-		"data_subjects_notification_evidence":   i.DataSubjectsNotificationEvidence,
-		"status":                                i.Status,
-		"created_by_profile_id":                 i.CreatedByProfileID,
-		"created_at":                            i.CreatedAt,
-		"updated_at":                            i.UpdatedAt,
+		"id":                                      i.ID,
+		"tenant_id":                               scope.GetTenantID(),
+		"organization_id":                         i.OrganizationID,
+		"title":                                   i.Title,
+		"description":                             i.Description,
+		"occurred_at":                             i.OccurredAt,
+		"discovered_at":                           i.DiscoveredAt,
+		"awareness_at":                            i.AwarenessAt,
+		"affected_data_subjects":                  i.AffectedDataSubjects,
+		"affected_data_records":                   i.AffectedDataRecords,
+		"personal_data_types":                     i.PersonalDataTypes,
+		"affected_system":                         i.AffectedSystem,
+		"likely_consequences":                     i.LikelyConsequences,
+		"containment_actions":                     i.ContainmentActions,
+		"potential_physical_harm":                 i.PotentialPhysicalHarm,
+		"potential_financial_loss":                i.PotentialFinancialLoss,
+		"potential_credit_or_property_damage":     i.PotentialCreditOrPropertyDamage,
+		"potential_illegal_use":                   i.PotentialIllegalUse,
+		"sensitive_personal_data":                 i.SensitivePersonalData,
+		"potential_identity_fraud":                i.PotentialIdentityFraud,
+		"significant_harm":                        i.SignificantHarm,
+		"significant_scale":                       i.SignificantScale,
+		"notification_recommendation":             i.NotificationRecommendation,
+		"notification_reasons":                    i.NotificationReasons,
+		"notification_decision":                   i.NotificationDecision,
+		"decision_rationale":                      i.DecisionRationale,
+		"decision_evidence":                       i.DecisionEvidence,
+		"assessed_by_profile_id":                  i.AssessedByProfileID,
+		"assessed_at":                             i.AssessedAt,
+		"rule_version":                            i.RuleVersion,
+		"rule_source":                             i.RuleSource,
+		"commissioner_notified_at":                i.CommissionerNotifiedAt,
+		"commissioner_notification_reference":     i.CommissionerNotificationReference,
+		"commissioner_confirmation_received_at":   i.CommissionerConfirmationReceivedAt,
+		"commissioner_confirmation_reference":     i.CommissionerConfirmationReference,
+		"phased_information_required":             i.PhasedInformationRequired,
+		"phased_information_submitted_at":         i.PhasedInformationSubmittedAt,
+		"phased_information_submission_reference": i.PhasedInformationSubmissionReference,
+		"phased_information_submission_evidence":  i.PhasedInformationSubmissionEvidence,
+		"delayed_notification_reason":             i.DelayedNotificationReason,
+		"delayed_notification_evidence":           i.DelayedNotificationEvidence,
+		"data_subjects_notified_at":               i.DataSubjectsNotifiedAt,
+		"data_subjects_notification_evidence":     i.DataSubjectsNotificationEvidence,
+		"status":                                  i.Status,
+		"created_by_profile_id":                   i.CreatedByProfileID,
+		"created_at":                              i.CreatedAt,
+		"updated_at":                              i.UpdatedAt,
 	}
 
 	return args
@@ -428,44 +448,48 @@ func (i *MalaysiaPDPABreachIncident) insertSQLArguments(scope Scoper) pgx.Strict
 
 func (i *MalaysiaPDPABreachIncident) updateSQLArguments(scope Scoper) pgx.StrictNamedArgs {
 	args := pgx.StrictNamedArgs{
-		"id":                                    i.ID,
-		"title":                                 i.Title,
-		"description":                           i.Description,
-		"occurred_at":                           i.OccurredAt,
-		"discovered_at":                         i.DiscoveredAt,
-		"awareness_at":                          i.AwarenessAt,
-		"affected_data_subjects":                i.AffectedDataSubjects,
-		"affected_data_records":                 i.AffectedDataRecords,
-		"personal_data_types":                   i.PersonalDataTypes,
-		"affected_system":                       i.AffectedSystem,
-		"likely_consequences":                   i.LikelyConsequences,
-		"containment_actions":                   i.ContainmentActions,
-		"potential_physical_harm":               i.PotentialPhysicalHarm,
-		"potential_financial_loss":              i.PotentialFinancialLoss,
-		"potential_credit_or_property_damage":   i.PotentialCreditOrPropertyDamage,
-		"potential_illegal_use":                 i.PotentialIllegalUse,
-		"sensitive_personal_data":               i.SensitivePersonalData,
-		"potential_identity_fraud":              i.PotentialIdentityFraud,
-		"significant_harm":                      i.SignificantHarm,
-		"significant_scale":                     i.SignificantScale,
-		"notification_recommendation":           i.NotificationRecommendation,
-		"notification_reasons":                  i.NotificationReasons,
-		"notification_decision":                 i.NotificationDecision,
-		"decision_rationale":                    i.DecisionRationale,
-		"decision_evidence":                     i.DecisionEvidence,
-		"assessed_by_profile_id":                i.AssessedByProfileID,
-		"assessed_at":                           i.AssessedAt,
-		"rule_version":                          i.RuleVersion,
-		"rule_source":                           i.RuleSource,
-		"commissioner_notified_at":              i.CommissionerNotifiedAt,
-		"commissioner_notification_reference":   i.CommissionerNotificationReference,
-		"commissioner_confirmation_received_at": i.CommissionerConfirmationReceivedAt,
-		"commissioner_confirmation_reference":   i.CommissionerConfirmationReference,
-		"delayed_notification_reason":           i.DelayedNotificationReason,
-		"delayed_notification_evidence":         i.DelayedNotificationEvidence,
-		"data_subjects_notified_at":             i.DataSubjectsNotifiedAt,
-		"data_subjects_notification_evidence":   i.DataSubjectsNotificationEvidence,
-		"updated_at":                            i.UpdatedAt,
+		"id":                                      i.ID,
+		"title":                                   i.Title,
+		"description":                             i.Description,
+		"occurred_at":                             i.OccurredAt,
+		"discovered_at":                           i.DiscoveredAt,
+		"awareness_at":                            i.AwarenessAt,
+		"affected_data_subjects":                  i.AffectedDataSubjects,
+		"affected_data_records":                   i.AffectedDataRecords,
+		"personal_data_types":                     i.PersonalDataTypes,
+		"affected_system":                         i.AffectedSystem,
+		"likely_consequences":                     i.LikelyConsequences,
+		"containment_actions":                     i.ContainmentActions,
+		"potential_physical_harm":                 i.PotentialPhysicalHarm,
+		"potential_financial_loss":                i.PotentialFinancialLoss,
+		"potential_credit_or_property_damage":     i.PotentialCreditOrPropertyDamage,
+		"potential_illegal_use":                   i.PotentialIllegalUse,
+		"sensitive_personal_data":                 i.SensitivePersonalData,
+		"potential_identity_fraud":                i.PotentialIdentityFraud,
+		"significant_harm":                        i.SignificantHarm,
+		"significant_scale":                       i.SignificantScale,
+		"notification_recommendation":             i.NotificationRecommendation,
+		"notification_reasons":                    i.NotificationReasons,
+		"notification_decision":                   i.NotificationDecision,
+		"decision_rationale":                      i.DecisionRationale,
+		"decision_evidence":                       i.DecisionEvidence,
+		"assessed_by_profile_id":                  i.AssessedByProfileID,
+		"assessed_at":                             i.AssessedAt,
+		"rule_version":                            i.RuleVersion,
+		"rule_source":                             i.RuleSource,
+		"commissioner_notified_at":                i.CommissionerNotifiedAt,
+		"commissioner_notification_reference":     i.CommissionerNotificationReference,
+		"commissioner_confirmation_received_at":   i.CommissionerConfirmationReceivedAt,
+		"commissioner_confirmation_reference":     i.CommissionerConfirmationReference,
+		"phased_information_required":             i.PhasedInformationRequired,
+		"phased_information_submitted_at":         i.PhasedInformationSubmittedAt,
+		"phased_information_submission_reference": i.PhasedInformationSubmissionReference,
+		"phased_information_submission_evidence":  i.PhasedInformationSubmissionEvidence,
+		"delayed_notification_reason":             i.DelayedNotificationReason,
+		"delayed_notification_evidence":           i.DelayedNotificationEvidence,
+		"data_subjects_notified_at":               i.DataSubjectsNotifiedAt,
+		"data_subjects_notification_evidence":     i.DataSubjectsNotificationEvidence,
+		"updated_at":                              i.UpdatedAt,
 	}
 	maps.Copy(args, scope.SQLArguments())
 

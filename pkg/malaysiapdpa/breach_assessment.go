@@ -67,6 +67,7 @@ type (
 		SensitivePersonalData           bool
 		PotentialIdentityFraud          bool
 		CommissionerNotifiedAt          *time.Time
+		PhasedInformationRequired       bool
 		HumanCommissionerNotification   bool
 		HumanDataSubjectNotification    bool
 	}
@@ -164,8 +165,10 @@ func AssessBreachNotification(input BreachAssessmentInput) (BreachAssessment, er
 	}
 
 	if input.CommissionerNotifiedAt != nil && commissionerRequired {
-		phasedDueAt := input.CommissionerNotifiedAt.Add(PhasedInformationWindow)
-		assessment.PhasedInformationDueAt = &phasedDueAt
+		if input.PhasedInformationRequired {
+			phasedDueAt := input.CommissionerNotifiedAt.Add(PhasedInformationWindow)
+			assessment.PhasedInformationDueAt = &phasedDueAt
+		}
 
 		if dataSubjectsRequired {
 			dataSubjectsDueAt := input.CommissionerNotifiedAt.Add(DataSubjectNotificationWindow)

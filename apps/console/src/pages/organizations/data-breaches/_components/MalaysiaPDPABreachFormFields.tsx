@@ -371,6 +371,82 @@ export function MalaysiaPDPABreachFormFields(
           />
         </div>
 
+        <div className="space-y-4 rounded-xl border border-border-low p-4">
+          <Label className="flex items-start gap-3 mb-0 cursor-pointer">
+            <Checkbox
+              checked={values.phasedInformationRequired}
+              disabled={disabled}
+              onChange={(checked) => {
+                onValueChange("phasedInformationRequired", checked);
+                if (!checked) {
+                  onValueChange("phasedInformationSubmittedAt", "");
+                  onValueChange("phasedInformationSubmissionReference", "");
+                  onValueChange("phasedInformationSubmissionEvidence", "");
+                }
+              }}
+            />
+            <span className="space-y-1">
+              <span className="block text-sm font-medium">
+                {t("form.fields.phasedInformationRequired.label")}
+              </span>
+              <span className="block text-xs font-normal text-txt-tertiary">
+                {t("form.fields.phasedInformationRequired.help")}
+              </span>
+              {errors.phasedInformationRequired && (
+                <span className="block text-xs font-normal text-txt-danger">
+                  {errors.phasedInformationRequired}
+                </span>
+              )}
+            </span>
+          </Label>
+
+          {values.phasedInformationRequired && (
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field
+                name="phasedInformationSubmittedAt"
+                label={t("form.fields.phasedInformationSubmittedAt.label")}
+                help={t("form.fields.phasedInformationSubmittedAt.help")}
+                error={errors.phasedInformationSubmittedAt}
+              >
+                <Input
+                  name="phasedInformationSubmittedAt"
+                  type="datetime-local"
+                  value={values.phasedInformationSubmittedAt}
+                  disabled={disabled}
+                  onValueChange={value =>
+                    onValueChange("phasedInformationSubmittedAt", value)}
+                />
+              </Field>
+              <Field
+                name="phasedInformationSubmissionReference"
+                type="text"
+                maxLength={1000}
+                label={t("form.fields.phasedInformationSubmissionReference.label")}
+                help={t("form.fields.phasedInformationSubmissionReference.help")}
+                value={values.phasedInformationSubmissionReference}
+                error={errors.phasedInformationSubmissionReference}
+                disabled={disabled}
+                onValueChange={value =>
+                  onValueChange("phasedInformationSubmissionReference", value)}
+              />
+              <Field
+                name="phasedInformationSubmissionEvidence"
+                type="textarea"
+                rows={3}
+                maxLength={5000}
+                label={t("form.fields.phasedInformationSubmissionEvidence.label")}
+                help={t("form.fields.phasedInformationSubmissionEvidence.help")}
+                value={values.phasedInformationSubmissionEvidence}
+                error={errors.phasedInformationSubmissionEvidence}
+                disabled={disabled}
+                className="md:col-span-2"
+                onValueChange={value =>
+                  onValueChange("phasedInformationSubmissionEvidence", value)}
+              />
+            </div>
+          )}
+        </div>
+
         <div className="grid gap-4 md:grid-cols-2">
           <Field
             name="delayedNotificationReason"

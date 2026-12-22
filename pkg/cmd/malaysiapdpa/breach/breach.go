@@ -66,8 +66,13 @@ const incidentFields = `
   commissionerNotificationReference
   commissionerConfirmationReceivedAt
   commissionerConfirmationReference
+  commissionerConfirmationPending
+  phasedInformationRequired
   phasedInformationDueAt
   phasedInformationOverdue
+  phasedInformationSubmittedAt
+  phasedInformationSubmissionReference
+  phasedInformationSubmissionEvidence
   delayedNotificationReason
   delayedNotificationEvidence
   dataSubjectsNotificationDueAt
@@ -136,53 +141,58 @@ query($id: ID!, $first: Int, $after: CursorKey) {
 }`
 
 type incident struct {
-	ID                                 string   `json:"id"`
-	Title                              string   `json:"title"`
-	Description                        *string  `json:"description"`
-	OccurredAt                         *string  `json:"occurredAt"`
-	DiscoveredAt                       string   `json:"discoveredAt"`
-	AwarenessAt                        string   `json:"awarenessAt"`
-	AffectedDataSubjects               int64    `json:"affectedDataSubjects"`
-	AffectedDataRecords                int64    `json:"affectedDataRecords"`
-	PersonalDataTypes                  string   `json:"personalDataTypes"`
-	AffectedSystem                     *string  `json:"affectedSystem"`
-	LikelyConsequences                 *string  `json:"likelyConsequences"`
-	ContainmentActions                 *string  `json:"containmentActions"`
-	PotentialPhysicalHarm              bool     `json:"potentialPhysicalHarm"`
-	PotentialFinancialLoss             bool     `json:"potentialFinancialLoss"`
-	PotentialCreditOrPropertyDamage    bool     `json:"potentialCreditOrPropertyDamage"`
-	PotentialIllegalUse                bool     `json:"potentialIllegalUse"`
-	SensitivePersonalData              bool     `json:"sensitivePersonalData"`
-	PotentialIdentityFraud             bool     `json:"potentialIdentityFraud"`
-	SignificantHarm                    bool     `json:"significantHarm"`
-	SignificantScale                   bool     `json:"significantScale"`
-	NotificationRecommendation         string   `json:"notificationRecommendation"`
-	NotificationReasons                []string `json:"notificationReasons"`
-	NotificationDecision               string   `json:"notificationDecision"`
-	DecisionRationale                  *string  `json:"decisionRationale"`
-	DecisionEvidence                   *string  `json:"decisionEvidence"`
-	AssessedByProfileID                string   `json:"assessedByProfileId"`
-	AssessedAt                         string   `json:"assessedAt"`
-	RuleVersion                        string   `json:"ruleVersion"`
-	RuleSource                         string   `json:"ruleSource"`
-	CommissionerNotificationDueAt      *string  `json:"commissionerNotificationDueAt"`
-	CommissionerNotificationOverdue    bool     `json:"commissionerNotificationOverdue"`
-	CommissionerNotifiedAt             *string  `json:"commissionerNotifiedAt"`
-	CommissionerNotificationReference  *string  `json:"commissionerNotificationReference"`
-	CommissionerConfirmationReceivedAt *string  `json:"commissionerConfirmationReceivedAt"`
-	CommissionerConfirmationReference  *string  `json:"commissionerConfirmationReference"`
-	PhasedInformationDueAt             *string  `json:"phasedInformationDueAt"`
-	PhasedInformationOverdue           bool     `json:"phasedInformationOverdue"`
-	DelayedNotificationReason          *string  `json:"delayedNotificationReason"`
-	DelayedNotificationEvidence        *string  `json:"delayedNotificationEvidence"`
-	DataSubjectsNotificationDueAt      *string  `json:"dataSubjectsNotificationDueAt"`
-	DataSubjectsNotificationOverdue    bool     `json:"dataSubjectsNotificationOverdue"`
-	DataSubjectsNotifiedAt             *string  `json:"dataSubjectsNotifiedAt"`
-	DataSubjectsNotificationEvidence   *string  `json:"dataSubjectsNotificationEvidence"`
-	Status                             string   `json:"status"`
-	CreatedByProfileID                 string   `json:"createdByProfileId"`
-	CreatedAt                          string   `json:"createdAt"`
-	UpdatedAt                          string   `json:"updatedAt"`
+	ID                                   string   `json:"id"`
+	Title                                string   `json:"title"`
+	Description                          *string  `json:"description"`
+	OccurredAt                           *string  `json:"occurredAt"`
+	DiscoveredAt                         string   `json:"discoveredAt"`
+	AwarenessAt                          string   `json:"awarenessAt"`
+	AffectedDataSubjects                 int64    `json:"affectedDataSubjects"`
+	AffectedDataRecords                  int64    `json:"affectedDataRecords"`
+	PersonalDataTypes                    string   `json:"personalDataTypes"`
+	AffectedSystem                       *string  `json:"affectedSystem"`
+	LikelyConsequences                   *string  `json:"likelyConsequences"`
+	ContainmentActions                   *string  `json:"containmentActions"`
+	PotentialPhysicalHarm                bool     `json:"potentialPhysicalHarm"`
+	PotentialFinancialLoss               bool     `json:"potentialFinancialLoss"`
+	PotentialCreditOrPropertyDamage      bool     `json:"potentialCreditOrPropertyDamage"`
+	PotentialIllegalUse                  bool     `json:"potentialIllegalUse"`
+	SensitivePersonalData                bool     `json:"sensitivePersonalData"`
+	PotentialIdentityFraud               bool     `json:"potentialIdentityFraud"`
+	SignificantHarm                      bool     `json:"significantHarm"`
+	SignificantScale                     bool     `json:"significantScale"`
+	NotificationRecommendation           string   `json:"notificationRecommendation"`
+	NotificationReasons                  []string `json:"notificationReasons"`
+	NotificationDecision                 string   `json:"notificationDecision"`
+	DecisionRationale                    *string  `json:"decisionRationale"`
+	DecisionEvidence                     *string  `json:"decisionEvidence"`
+	AssessedByProfileID                  string   `json:"assessedByProfileId"`
+	AssessedAt                           string   `json:"assessedAt"`
+	RuleVersion                          string   `json:"ruleVersion"`
+	RuleSource                           string   `json:"ruleSource"`
+	CommissionerNotificationDueAt        *string  `json:"commissionerNotificationDueAt"`
+	CommissionerNotificationOverdue      bool     `json:"commissionerNotificationOverdue"`
+	CommissionerNotifiedAt               *string  `json:"commissionerNotifiedAt"`
+	CommissionerNotificationReference    *string  `json:"commissionerNotificationReference"`
+	CommissionerConfirmationReceivedAt   *string  `json:"commissionerConfirmationReceivedAt"`
+	CommissionerConfirmationReference    *string  `json:"commissionerConfirmationReference"`
+	CommissionerConfirmationPending      bool     `json:"commissionerConfirmationPending"`
+	PhasedInformationRequired            bool     `json:"phasedInformationRequired"`
+	PhasedInformationDueAt               *string  `json:"phasedInformationDueAt"`
+	PhasedInformationOverdue             bool     `json:"phasedInformationOverdue"`
+	PhasedInformationSubmittedAt         *string  `json:"phasedInformationSubmittedAt"`
+	PhasedInformationSubmissionReference *string  `json:"phasedInformationSubmissionReference"`
+	PhasedInformationSubmissionEvidence  *string  `json:"phasedInformationSubmissionEvidence"`
+	DelayedNotificationReason            *string  `json:"delayedNotificationReason"`
+	DelayedNotificationEvidence          *string  `json:"delayedNotificationEvidence"`
+	DataSubjectsNotificationDueAt        *string  `json:"dataSubjectsNotificationDueAt"`
+	DataSubjectsNotificationOverdue      bool     `json:"dataSubjectsNotificationOverdue"`
+	DataSubjectsNotifiedAt               *string  `json:"dataSubjectsNotifiedAt"`
+	DataSubjectsNotificationEvidence     *string  `json:"dataSubjectsNotificationEvidence"`
+	Status                               string   `json:"status"`
+	CreatedByProfileID                   string   `json:"createdByProfileId"`
+	CreatedAt                            string   `json:"createdAt"`
+	UpdatedAt                            string   `json:"updatedAt"`
 }
 
 type statusHistory struct {
@@ -217,6 +227,7 @@ type createFlags struct {
 	notificationDecision            string
 	decisionRationale               string
 	decisionEvidence                string
+	phasedInformationRequired       bool
 }
 
 func NewCmdBreach(f *cmdutil.Factory) *cobra.Command {
@@ -447,6 +458,7 @@ func newCmdCreate(f *cmdutil.Factory) *cobra.Command {
 				"sensitivePersonalData":           flags.sensitivePersonalData,
 				"potentialIdentityFraud":          flags.potentialIdentityFraud,
 				"notificationDecision":            flags.notificationDecision,
+				"phasedInformationRequired":       flags.phasedInformationRequired,
 			}
 			setOptionalString(input, "description", flags.description)
 			setOptionalString(input, "affectedSystem", flags.affectedSystem)
@@ -496,21 +508,26 @@ func newCmdCreate(f *cmdutil.Factory) *cobra.Command {
 
 func newCmdUpdate(f *cmdutil.Factory) *cobra.Command {
 	var (
-		notificationDecision               string
-		decisionRationale                  string
-		decisionEvidence                   string
-		commissionerNotifiedAt             string
-		commissionerNotificationReference  string
-		commissionerConfirmationReceivedAt string
-		commissionerConfirmationReference  string
-		delayedNotificationReason          string
-		delayedNotificationEvidence        string
-		dataSubjectsNotifiedAt             string
-		dataSubjectsNotificationEvidence   string
-		clearCommissionerNotification      bool
-		clearCommissionerConfirmation      bool
-		clearDataSubjectsNotification      bool
-		output                             *string
+		notificationDecision                 string
+		decisionRationale                    string
+		decisionEvidence                     string
+		commissionerNotifiedAt               string
+		commissionerNotificationReference    string
+		commissionerConfirmationReceivedAt   string
+		commissionerConfirmationReference    string
+		phasedInformationRequired            bool
+		phasedInformationSubmittedAt         string
+		phasedInformationSubmissionReference string
+		phasedInformationSubmissionEvidence  string
+		delayedNotificationReason            string
+		delayedNotificationEvidence          string
+		dataSubjectsNotifiedAt               string
+		dataSubjectsNotificationEvidence     string
+		clearCommissionerNotification        bool
+		clearCommissionerConfirmation        bool
+		clearPhasedInformationSubmission     bool
+		clearDataSubjectsNotification        bool
+		output                               *string
 	)
 
 	cmd := &cobra.Command{
@@ -536,6 +553,8 @@ func newCmdUpdate(f *cmdutil.Factory) *cobra.Command {
 			copyChangedString(cmd, input, "decision-evidence", "decisionEvidence", decisionEvidence)
 			copyChangedString(cmd, input, "commissioner-notification-reference", "commissionerNotificationReference", commissionerNotificationReference)
 			copyChangedString(cmd, input, "commissioner-confirmation-reference", "commissionerConfirmationReference", commissionerConfirmationReference)
+			copyChangedString(cmd, input, "phased-information-submission-reference", "phasedInformationSubmissionReference", phasedInformationSubmissionReference)
+			copyChangedString(cmd, input, "phased-information-submission-evidence", "phasedInformationSubmissionEvidence", phasedInformationSubmissionEvidence)
 			copyChangedString(cmd, input, "delayed-notification-reason", "delayedNotificationReason", delayedNotificationReason)
 			copyChangedString(cmd, input, "delayed-notification-evidence", "delayedNotificationEvidence", delayedNotificationEvidence)
 			copyChangedString(cmd, input, "data-subjects-notification-evidence", "dataSubjectsNotificationEvidence", dataSubjectsNotificationEvidence)
@@ -543,6 +562,7 @@ func newCmdUpdate(f *cmdutil.Factory) *cobra.Command {
 			for _, candidate := range []struct{ flagName, inputName, value string }{
 				{"commissioner-notified-at", "commissionerNotifiedAt", commissionerNotifiedAt},
 				{"commissioner-confirmation-received-at", "commissionerConfirmationReceivedAt", commissionerConfirmationReceivedAt},
+				{"phased-information-submitted-at", "phasedInformationSubmittedAt", phasedInformationSubmittedAt},
 				{"data-subjects-notified-at", "dataSubjectsNotifiedAt", dataSubjectsNotifiedAt},
 			} {
 				if cmd.Flags().Changed(candidate.flagName) {
@@ -555,6 +575,10 @@ func newCmdUpdate(f *cmdutil.Factory) *cobra.Command {
 				}
 			}
 
+			if cmd.Flags().Changed("phased-information-required") {
+				input["phasedInformationRequired"] = phasedInformationRequired
+			}
+
 			if clearCommissionerNotification {
 				input["commissionerNotifiedAt"] = nil
 				input["commissionerNotificationReference"] = nil
@@ -563,6 +587,12 @@ func newCmdUpdate(f *cmdutil.Factory) *cobra.Command {
 			if clearCommissionerConfirmation {
 				input["commissionerConfirmationReceivedAt"] = nil
 				input["commissionerConfirmationReference"] = nil
+			}
+
+			if clearPhasedInformationSubmission {
+				input["phasedInformationSubmittedAt"] = nil
+				input["phasedInformationSubmissionReference"] = nil
+				input["phasedInformationSubmissionEvidence"] = nil
 			}
 
 			if clearDataSubjectsNotification {
@@ -608,15 +638,21 @@ func newCmdUpdate(f *cmdutil.Factory) *cobra.Command {
 	cmd.Flags().StringVar(&commissionerNotificationReference, "commissioner-notification-reference", "", "Commissioner notification reference")
 	cmd.Flags().StringVar(&commissionerConfirmationReceivedAt, "commissioner-confirmation-received-at", "", "Commissioner confirmation time in RFC3339 format")
 	cmd.Flags().StringVar(&commissionerConfirmationReference, "commissioner-confirmation-reference", "", "Commissioner confirmation reference")
+	cmd.Flags().BoolVar(&phasedInformationRequired, "phased-information-required", false, "Whether the initial notification requires phased supplemental information")
+	cmd.Flags().StringVar(&phasedInformationSubmittedAt, "phased-information-submitted-at", "", "Phased-information submission time in RFC3339 format")
+	cmd.Flags().StringVar(&phasedInformationSubmissionReference, "phased-information-submission-reference", "", "Phased-information submission reference")
+	cmd.Flags().StringVar(&phasedInformationSubmissionEvidence, "phased-information-submission-evidence", "", "Phased-information submission evidence")
 	cmd.Flags().StringVar(&delayedNotificationReason, "delayed-notification-reason", "", "Reason for a late Commissioner notification")
 	cmd.Flags().StringVar(&delayedNotificationEvidence, "delayed-notification-evidence", "", "Evidence supporting the late-notification reason")
 	cmd.Flags().StringVar(&dataSubjectsNotifiedAt, "data-subjects-notified-at", "", "Data-subject notification time in RFC3339 format")
 	cmd.Flags().StringVar(&dataSubjectsNotificationEvidence, "data-subjects-notification-evidence", "", "Data-subject notification evidence")
 	cmd.Flags().BoolVar(&clearCommissionerNotification, "clear-commissioner-notification", false, "Clear Commissioner notification time and reference")
 	cmd.Flags().BoolVar(&clearCommissionerConfirmation, "clear-commissioner-confirmation", false, "Clear Commissioner confirmation time and reference")
+	cmd.Flags().BoolVar(&clearPhasedInformationSubmission, "clear-phased-information-submission", false, "Clear phased-information submission time, reference, and evidence")
 	cmd.Flags().BoolVar(&clearDataSubjectsNotification, "clear-data-subjects-notification", false, "Clear data-subject notification time and evidence")
 	cmd.MarkFlagsMutuallyExclusive("commissioner-notified-at", "clear-commissioner-notification")
 	cmd.MarkFlagsMutuallyExclusive("commissioner-confirmation-received-at", "clear-commissioner-confirmation")
+	cmd.MarkFlagsMutuallyExclusive("phased-information-submitted-at", "clear-phased-information-submission")
 	cmd.MarkFlagsMutuallyExclusive("data-subjects-notified-at", "clear-data-subjects-notification")
 	output = cmdutil.AddOutputFlag(cmd)
 
@@ -780,6 +816,7 @@ func addCreateFlags(cmd *cobra.Command, flags *createFlags) {
 	cmd.Flags().StringVar(&flags.notificationDecision, "notification-decision", "PENDING", "Human notification decision")
 	cmd.Flags().StringVar(&flags.decisionRationale, "decision-rationale", "", "Reason for the human notification decision")
 	cmd.Flags().StringVar(&flags.decisionEvidence, "decision-evidence", "", "Evidence supporting the decision")
+	cmd.Flags().BoolVar(&flags.phasedInformationRequired, "phased-information-required", false, "Whether the initial notification requires phased supplemental information")
 	_ = cmd.MarkFlagRequired("title")
 	_ = cmd.MarkFlagRequired("discovered-at")
 	_ = cmd.MarkFlagRequired("awareness-at")
@@ -800,6 +837,8 @@ func renderIncident(f *cmdutil.Factory, current *incident) error {
 		{"Significant harm", fmt.Sprintf("%t", current.SignificantHarm)},
 		{"Significant scale", fmt.Sprintf("%t", current.SignificantScale)},
 		{"Awareness at", cmdutil.FormatTime(current.AwarenessAt)},
+		{"Commissioner confirmation pending", fmt.Sprintf("%t", current.CommissionerConfirmationPending)},
+		{"Phased information required", fmt.Sprintf("%t", current.PhasedInformationRequired)},
 	}
 	if current.CommissionerNotificationDueAt != nil {
 		rows = append(rows, []string{"Commissioner due", cmdutil.FormatTime(*current.CommissionerNotificationDueAt)})
@@ -807,6 +846,10 @@ func renderIncident(f *cmdutil.Factory, current *incident) error {
 
 	if current.DataSubjectsNotificationDueAt != nil {
 		rows = append(rows, []string{"Data subjects due", cmdutil.FormatTime(*current.DataSubjectsNotificationDueAt)})
+	}
+
+	if current.PhasedInformationDueAt != nil {
+		rows = append(rows, []string{"Phased information due", cmdutil.FormatTime(*current.PhasedInformationDueAt)})
 	}
 
 	table := cmdutil.NewTable("FIELD", "VALUE").Rows(rows...)

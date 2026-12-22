@@ -10097,6 +10097,8 @@ components:
         - rule_version
         - rule_source
         - commissioner_notification_overdue
+        - commissioner_confirmation_pending
+        - phased_information_required
         - phased_information_overdue
         - data_subjects_notification_overdue
         - status
@@ -10187,11 +10189,22 @@ components:
           format: date-time
         commissioner_confirmation_reference:
           type: ["string", "null"]
+        commissioner_confirmation_pending:
+          type: boolean
+        phased_information_required:
+          type: boolean
         phased_information_due_at:
           type: ["string", "null"]
           format: date-time
         phased_information_overdue:
           type: boolean
+        phased_information_submitted_at:
+          type: ["string", "null"]
+          format: date-time
+        phased_information_submission_reference:
+          type: ["string", "null"]
+        phased_information_submission_evidence:
+          type: ["string", "null"]
         delayed_notification_reason:
           type: ["string", "null"]
         delayed_notification_evidence:
@@ -10364,6 +10377,15 @@ components:
           format: date-time
         commissioner_confirmation_reference:
           type: string
+        phased_information_required:
+          type: boolean
+        phased_information_submitted_at:
+          type: string
+          format: date-time
+        phased_information_submission_reference:
+          type: string
+        phased_information_submission_evidence:
+          type: string
         delayed_notification_reason:
           type: string
         delayed_notification_evidence:
@@ -10453,6 +10475,18 @@ components:
           format: date-time
           go.probo.inc/mcpgen/omittable: true
         commissioner_confirmation_reference:
+          type: ["string", "null"]
+          go.probo.inc/mcpgen/omittable: true
+        phased_information_required:
+          type: boolean
+        phased_information_submitted_at:
+          type: ["string", "null"]
+          format: date-time
+          go.probo.inc/mcpgen/omittable: true
+        phased_information_submission_reference:
+          type: ["string", "null"]
+          go.probo.inc/mcpgen/omittable: true
+        phased_information_submission_evidence:
           type: ["string", "null"]
           go.probo.inc/mcpgen/omittable: true
         delayed_notification_reason:
