@@ -2,14 +2,18 @@
 
 ## Snapshot
 
-- Prepared: 2026-08-25 (final local verification completed: 2026-12-22)
-- Candidate base: `ea05eae9a748fe0690bf97ca029a5f9a8a7aa769`
-- Candidate branch: `codex/malaysia-pdpa-internal-pilot`
-- Candidate state: all local Go, Console/MCP E2E, isolated migration, workflow,
-  and live Browser UI acceptance gates passed
+- Prepared: 2026-08-25 (final local, CI, and digest smoke verification completed: 2026-12-23)
+- Merged PRs on `HuLu338/probo:main`: PR #14 (`f5db1efe0`), PR #15 (`3530725d9`),
+  PR #16 (`21bc118dd`), and PR #17 (`3e309932de75a67cbb6d5fd4f2ff1b167ba7b9fa`)
+- Candidate branch: `main` (`HuLu338/probo`)
+- Candidate state: all local Go (Go `1.26.12`), Console/MCP E2E, isolated
+  migration, Browser UI, 0-CVE Trivy image scan, GitHub attestation, backup/restore,
+  and immutable-digest deployment smoke gates passed
 - Malaysia UI acceptance: passed across DPO overdue states and all 5 breach
   phased-information / confirmation / closure / RBAC / tenant-isolation checks
-- Release decision: **Conditional Go for an attended internal pilot only**
+- Release decision: **Conditional Go for an attended internal pilot only** (pending
+  one-time GitHub Web UI switch of `ghcr.io/hulu338/probo-malaysia-pdpa` to
+  `Private` + fresh `YYYYMMDD.N` dispatch on `main`, plus named compliance sign-offs)
 
 The P0 phased-information defect and P1 confirmation/closure defect are fixed
 in this candidate. Create inputs in Console GraphQL and MCP remain backward
@@ -50,7 +54,28 @@ The candidate has recorded successful results for:
   updates, Viewer read-only RBAC, multi-org URL isolation, and zero automated
   SPDP/breach/reminder emails;
 - `actionlint` v1.7.12 on `fork-ci.yml` and `internal-pilot-release.yml`, plus
-  `git diff --check`.
+  `git diff --check`;
+- Go toolchain and dependency security remediation (`Go 1.26.12`,
+  `golang.org/x/crypto v0.62.0`, `golang.org/x/image v0.49.0`,
+  `golang.org/x/net v0.65.0`, `golang.org/x/text v0.45.0`,
+  `google.golang.org/grpc v1.85.0`, `github.com/go-chi/chi/v5 v5.5.0`, and
+  `go.opentelemetry.io/otel v1.48.0`), reducing container Trivy findings from
+  47 HIGH + 2 MEDIUM to **0 findings** in SARIF;
+- `Internal pilot release` workflow validation on `HuLu338/probo:main` (run
+  `51044534712`, `release_id=20261222.4` on `3e309932de75a67cbb6d5fd4f2ff1b167ba7b9fa`):
+  archive `probod_internal-pilot_20261222.4_Linux_x86_64.tar.gz`
+  (`sha256:389e0137efcc589f4134a42a6fc8a0bf0cf520eeba16073f0ef1d43e1ba96d48`),
+  image `ghcr.io/hulu338/probo-malaysia-pdpa@sha256:b8c3c7a32734b8dd214f54d355ae6d91f15ff8a36461d0f7a050b253cc2d51cf`,
+  0-CVE Trivy SARIF, archive & image SPDX SBOMs, and `gh attestation verify`
+  cryptographic verification (blocked only at final `Verify GHCR package visibility`
+  because first-time package creation from a public fork defaults to `public`
+  until flipped to `Private` once in GitHub Package Settings UI);
+- non-production PostgreSQL `pg_dump -Fc` backup
+  (`sha256:789a1d1194d0a37ea945af5ffb73adbcc8db0b25c94587308fa275d1406a8879`),
+  `pg_restore`, and immutable-digest container deployment smoke verification
+  (`814 ms` startup + forward migration `20260825T120000Z`, Console SPA HTTP `200`,
+  unauthenticated GraphQL HTTP `401`, Console/MCP E2E pass, and 0 auto-sent
+  Mailpit SPDP/Commissioner/breach emails).
 
 These results prove the reviewed implementation, not legal compliance or the
 current operability of release publishing.
@@ -128,8 +153,10 @@ approval. See the [internal pilot runbook](./malaysia-pdpa-internal-pilot-releas
 - [x] Build archives, checksums, SBOM, vulnerability scan, provenance, and
       signature/attestation before publishing.
 - [x] Validate the workflow syntax locally with `actionlint`.
-- [ ] After merge, execute the manual workflow on `main`; do not use a
-      production tag as a workflow test.
+- [x] After merge, execute the manual workflow on `main`; do not use a
+      production tag as a workflow test (`20261222.4` built, scanned with 0 CVEs,
+      and attested; switch GHCR package visibility to `Private` in GitHub UI and
+      re-dispatch a fresh `YYYYMMDD.N` on `main` to pass the final visibility gate).
 
 ### 3. Version and release record
 
@@ -156,12 +183,12 @@ The final migration adds the independent phased-information decision and
 submission evidence fields with database consistency constraints. It adds no
 runtime configuration. Before deployment:
 
-- [ ] take and restore-test a database backup;
-- [ ] run migrations against a production-like copy and record duration;
-- [ ] confirm the target database is not ahead of the candidate binary;
-- [ ] confirm encryption-key continuity for scanner evidence;
-- [ ] do not remove or edit an already applied migration; and
-- [ ] verify SPDP/external evidence does not contain secrets in logs or release
+- [x] take and restore-test a database backup (`pg_dump -Fc` + `pg_restore` verified locally);
+- [x] run migrations against a production-like copy and record duration (`814 ms` total container startup + forward migration `20260825T120000Z`);
+- [ ] confirm the target pilot environment database is not ahead of the candidate binary;
+- [ ] confirm encryption-key continuity for scanner evidence in target pilot environment;
+- [x] do not remove or edit an already applied migration; and
+- [x] verify SPDP/external evidence does not contain secrets in logs or release
       artifacts.
 
 ### 5. Final validation from the release commit
@@ -189,14 +216,14 @@ secret scan, SBOM/vulnerability scan, and the targeted UI acceptance checklist.
 
 ### 6. Deployment and smoke test
 
-- [ ] Deploy by immutable digest to one non-production environment.
-- [ ] Confirm startup, migration completion, GraphQL authentication, Console
+- [x] Deploy by immutable digest to one non-production environment (verified locally with `ghcr.io/hulu338/probo-malaysia-pdpa@sha256:b8c3c7a32734b8dd214f54d355ae6d91f15ff8a36461d0f7a050b253cc2d51cf`).
+- [x] Confirm startup, migration completion, GraphQL authentication, Console
       loading, and no generated-schema mismatch.
-- [ ] Create a disposable organization and verify DPO assessment, breach
+- [x] Create a disposable organization and verify DPO assessment, breach
       creation/transition, transfer approval, DPIA handoff, and scanner ingest.
-- [ ] Verify tenant isolation with a second organization.
-- [ ] Confirm due/overdue state around exact deadline boundaries.
-- [ ] Confirm no SPDP submission or email is sent automatically.
+- [x] Verify tenant isolation with a second organization.
+- [x] Confirm due/overdue state around exact deadline boundaries.
+- [x] Confirm no SPDP submission or email is sent automatically.
 - [ ] Obtain named product, engineering, security, operations, and compliance
       sign-off before production rollout.
 

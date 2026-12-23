@@ -115,7 +115,37 @@ git diff --check
 
 剩余产品缺口按审计优先级推进。优先是泄露登记最小字段/导出/保留、DPO 联系方式和变更管理、DPIA 刷新与留存、TIA 法律变化复查，再按实际试点需要决定提醒和后续范围。监管申报继续人工执行。采用独立同步 PR 吸收确有价值的上游变更，试点前不做全量上游合并。
 
-## 5. 配套记录
+## 5. Antigravity → Codex 交付与后续接手说明（2026-12-23）
+
+### A. 已合入 `HuLu338/probo:main` 的 PR 与变更总览
+
+1. **PR #14**（`f5db1efe0`）：合入 `MY-PDPA-GAP-001`（独立 30 天分阶段补充决定、三元组证据与逾期边界）与 `MY-PDPA-GAP-002`（监管确认 pending 与关闭强校验）、旧客户端省略 `phasedInformationRequired` 向后兼容回退 `false`、`CLOSED` 状态更新禁止降级或剥离证据、跨组织 URL 归属校验与状态历史 `totalCount` 实时更新，以及 `internal-pilot-release.yml` 本地单次构建 + Trivy 推送前阻断扫描 + 不可变标签防重。
+2. **PR #15**（`3530725d9`）：修复干净 CI Runner 下 `internal-pilot-release.yml` 需先构建嵌入 `dist/` 前端产物再执行 `go generate` 的顺序问题，并补齐二进制 `chmod +x`、Trivy SARIF 归档与本地守护进程镜像 SBOM 生成。
+3. **PR #16**（`21bc118dd`）：将 `go.mod`、`.github/actions/setup/action.yaml` 与 `contrib/lima/provision.sh` 升级至 `Go 1.26.12`，同步升级 `golang.org/x/{crypto,image,net,text}` 与 `google.golang.org/grpc`，消除候选镜像全部 47 条 `HIGH` 漏洞。
+4. **PR #17**（`3e309932de75a67cbb6d5fd4f2ff1b167ba7b9fa`）：为 `aquasecurity/trivy-action` 启用 `limit-severities-for-sarif: true` 以确保 SARIF 模式严格按 `CRITICAL,HIGH` 判定阻断，同时升级 `github.com/go-chi/chi/v5`（`v5.5.0`）与 `go.opentelemetry.io/otel`（`v1.48.0`）清零剩余 2 条 `MEDIUM` 漏洞。
+
+### B. 内部试点发布记录与按摘要冒烟结果
+
+- **历史废弃编号（切勿复用）**：`20261222.1`（Run `51032766561`，前端构建顺序修复前停止，未推镜像）、`20261222.2`（Run `51035031660`，推送前被 Trivy `HIGH` 门禁成功阻断）、`20261222.3`（Run `51040369148`，推送前被 SARIF 全级别 `MEDIUM` 阻断）。
+- **最新构建与供应链记录（`20261222.4`，Run `51044534712`，提交 `3e309932de75a67cbb6d5fd4f2ff1b167ba7b9fa`）**：
+  - Linux AMD64 归档：`probod_internal-pilot_20261222.4_Linux_x86_64.tar.gz`，SHA256 `389e0137efcc589f4134a42a6fc8a0bf0cf520eeba16073f0ef1d43e1ba96d48`
+  - 容器不可变摘要：`ghcr.io/hulu338/probo-malaysia-pdpa@sha256:b8c3c7a32734b8dd214f54d355ae6d91f15ff8a36461d0f7a050b253cc2d51cf`（内部版本 `pilot-20261222.4-3e309932de75`）
+  - Trivy SARIF 扫描结果：**`0` 条漏洞**
+  - GitHub Attestation：归档包与 `oci://ghcr.io/hulu338/probo-malaysia-pdpa@sha256:b8c3c7a32734b8dd214f54d355ae6d91f15ff8a36461d0f7a050b253cc2d51cf` 的 Provenance 与 SBOM 均已通过 `gh attestation verify --repo HuLu338/probo` 验证
+  - 非生产备份恢复与按摘要部署冒烟：迁移前库 `pg_dump -Fc`（SHA256 `789a1d1194d0a37ea945af5ffb73adbcc8db0b25c94587308fa275d1406a8879`）→ `pg_restore` → 按不可变摘要启动容器自动执行向前迁移 `20260825T120000Z`（总就绪耗时 `814 ms`）→ Console SPA `200`、未认证 GraphQL `401`、提取同摘要二进制执行 Console/MCP Malaysia PDPA E2E 全绿、Mailpit `0` 封自动外发监管/泄露邮件。
+
+### C. Codex 接手后的下一步清单
+
+1. **一次性切换 GHCR 包为私有并完成正式绿色 Release Run**：
+   - 因 `HuLu338/probo` 为公开 Fork，GitHub Actions `GITHUB_TOKEN` 首次创建并关联 `ghcr.io/hulu338/probo-malaysia-pdpa` 时默认继承了公开可见性，导致 Run `51044534712` 在最后一步 `Verify GHCR package visibility` 按安全设计报错退出。
+   - 请仓库所有人在浏览器打开 `https://github.com/users/HuLu338/packages/container/probo-malaysia-pdpa/settings` → **Danger Zone → Change package visibility → Private** 切换为私有（当前本地 `gh` CLI Token 仅有 `repo, read:org` 权限，不含 `write:packages`，且 GitHub 包可见性降级需页面确认）。
+   - 切换为 `Private` 后，从当前最新的 `HuLu338/probo:main`（本交付文档合入后的新 HEAD，不会与已推送的 `sha-3e309932...` 冲突）触发新的 `YYYYMMDD.N`（如 `20261223.1`），即可全绿通过包含前后两次 `private` 可见性校验在内的全部 3 个 Job。
+2. **试点准入人工控制与责任人签署**：
+   - 按 `docs/malaysia-pdpa-compliance-gap-audit.md` 落实产品、工程、安全、运维、合规五方具名签字及人工日历提醒机制，方可接纳真实试点用户。
+3. **后续产品迭代优先级（供 Codex 继续开发）**：
+   - 按 `MY-PDPA-GAP-003` ～ `MY-PDPA-GAP-011` 推进：泄露登记最小法定字段/导出/保留期、DPO 联系方式与变更管理、DPIA 周期复审与留存、TIA 法律变化触发复查及到期提醒指标；必要时通过独立同步 PR 选择性吸收 `upstream`（`getprobo/probo`）更新。
+
+## 6. 配套记录
 
 - [Malaysia PDPA MVP](./malaysia-pdpa-mvp.md)
 - [合规缺口审计](./malaysia-pdpa-compliance-gap-audit.md)
