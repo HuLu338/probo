@@ -26,7 +26,14 @@ identifier, not a public semantic version.
 The workflow checks that the GHCR package is private before and after publish,
 protects `pilot-<release_id>` and `sha-<full-commit-sha>` against overwrite,
 and builds and scans the candidate image locally before pushing any tag to GHCR.
-Do not make the package public for the pilot. Deploy by image digest, not by a
+Because `HuLu338/probo` is a public fork, GitHub creates a brand-new
+repository-linked GHCR package with `public` visibility on its very first push
+and blocks `Verify GHCR package visibility` until the package owner switches
+`https://github.com/users/HuLu338/packages/container/probo-malaysia-pdpa/settings`
+(**Danger Zone → Change package visibility → Private**) once in the GitHub Web
+UI. After that one-time change, dispatch a fresh `YYYYMMDD.N` release ID on the
+latest `main` commit so both pre-publish and post-publish `private` checks pass.
+Do not leave the package public for the pilot. Deploy by image digest, not by a
 mutable label.
 
 ## Release procedure
