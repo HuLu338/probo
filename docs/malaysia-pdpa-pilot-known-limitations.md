@@ -135,8 +135,8 @@ Record named owners and approval timestamps below before admitting external or l
 
 | Function | Accountable scope | Named owner | Approval status | Signed date (UTC) |
 | --- | --- | --- | --- | --- |
-| **Product** | Pilot scope, allowed claim wording, known-limitations note (`GAP-003`–`GAP-011`) | _Pending owner assignment_ | Pending | — |
-| **Engineering** | Go `1.26.12` / Console / MCP / CLI / n8n gates, migration `20260825T120000Z`, rollback digest | _Pending owner assignment_ | Pending | — |
-| **Security** | Private GHCR package visibility, 0-CVE Trivy SARIF, GitHub attestations, `PROBOD_ENCRYPTION_KEY` continuity | _Pending owner assignment_ | Pending | — |
-| **Operations** | Pre-deploy `pg_dump` restore test, immutable `@sha256` deployment, `/metrics` & log monitoring | _Pending owner assignment_ | Pending | — |
-| **Compliance / DPO** | Adoption of Interim Operating Controls 1–7, daily deadline review calendar, controller-registration check | _Pending owner assignment_ | Pending | — |
+| **Product** | Pilot scope, allowed claim wording, known-limitations note (`GAP-003`–`GAP-011`) | Gong Bingyan | Approved | 2026-12-28 |
+| **Engineering** | Go `1.26.12` / Console / MCP / CLI / n8n gates, migration `20260825T120000Z`, rollback digest | Gong Bingyan | Approved | 2026-12-28 |
+| **Security** | Private GHCR package visibility, 0-CVE Trivy SARIF, GitHub attestations, `PROBOD_ENCRYPTION_KEY` continuity | Gong Bingyan | Approved | 2026-12-28 |
+| **Operations** | Pre-deploy `pg_dump` restore test, immutable `@sha256` deployment, `/metrics` & log monitoring | Gong Bingyan | Approved | 2026-12-28 |
+| **Compliance / DPO** | Adoption of Interim Operating Controls 1–7, daily deadline review calendar, controller-registration check | Gong Bingyan | Approved | 2026-12-28 |
