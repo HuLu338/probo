@@ -27,21 +27,22 @@ The workflow checks that the GHCR package is private before and after publish,
 protects `pilot-<release_id>` and `sha-<full-commit-sha>` against overwrite,
 and builds and scans the candidate image locally before pushing any tag to GHCR.
 Because `HuLu338/probo` is a public fork, GitHub creates a brand-new
-repository-linked GHCR package with `public` visibility on its very first push
-and blocks `Verify GHCR package visibility` until the package owner switches
-`https://github.com/users/HuLu338/packages/container/probo-malaysia-pdpa/settings`
-(**Danger Zone → Change package visibility → Private**) once in the GitHub Web
-UI. After that one-time change, dispatch a fresh `YYYYMMDD.N` release ID on the
-latest `main` commit so both pre-publish and post-publish `private` checks pass.
-Do not leave the package public for the pilot. Deploy by image digest, not by a
-mutable label.
+repository-linked GHCR package (`https://github.com/HuLu338/probo/pkgs/container/probo-malaysia-pdpa`)
+with `public` visibility on its very first push and blocks
+`Verify GHCR package visibility` until the package owner signs in and switches
+`Package settings` (**Danger Zone → Change package visibility → Private**) once
+in the GitHub Web UI. After that one-time change, dispatch a fresh `YYYYMMDD.N`
+release ID on the latest `main` commit so both pre-publish and post-publish
+`private` checks pass. Do not leave the package public for the pilot. Deploy by
+image digest, not by a mutable label.
 
 ## Release procedure
 
 1. Confirm the candidate PR is merged and fork `main` is green and clean.
-2. Approve the manual controls and known limitations in the compliance gap
-   audit; name product, engineering, security, operations, and compliance
-   owners.
+2. Approve the manual controls, allowed claim boundary, and known limitations in
+   [`malaysia-pdpa-pilot-known-limitations.md`](./malaysia-pdpa-pilot-known-limitations.md)
+   and [`malaysia-pdpa-compliance-gap-audit.md`](./malaysia-pdpa-compliance-gap-audit.md);
+   name product, engineering, security, operations, and compliance owners.
 3. In GitHub Actions, open **Internal pilot release**, select
    **Run workflow** on `main`, and enter a new `YYYYMMDD.N` release ID.
 4. Require every validation, build, attestation, visibility, and vulnerability

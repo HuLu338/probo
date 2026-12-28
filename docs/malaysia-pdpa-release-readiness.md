@@ -140,8 +140,8 @@ approval. See the [internal pilot runbook](./malaysia-pdpa-internal-pilot-releas
       n8n, UI, and tests.
 - [x] Implement the conservative `MY-PDPA-GAP-002` pending-confirmation and
       closure rule without charging regulator response latency as overdue.
-- [ ] Approve the interim manual controls and the allowed release wording.
-- [ ] Publish a known-limitations note containing all open P1/P2 gaps.
+- [ ] Approve the interim manual controls and the allowed release wording (documented for owner approval in [`malaysia-pdpa-pilot-known-limitations.md`](./malaysia-pdpa-pilot-known-limitations.md)).
+- [x] Publish a known-limitations note containing all open P1/P2 gaps ([`malaysia-pdpa-pilot-known-limitations.md`](./malaysia-pdpa-pilot-known-limitations.md)).
 
 ### 2. Release workflow independence
 
@@ -183,10 +183,10 @@ The final migration adds the independent phased-information decision and
 submission evidence fields with database consistency constraints. It adds no
 runtime configuration. Before deployment:
 
-- [x] take and restore-test a database backup (`pg_dump -Fc` + `pg_restore` verified locally);
+- [x] take and restore-test a database backup (`pg_dump -Fc` + `pg_restore` verified locally; target `probod_malaysia_pilot` pre-deploy backup `sha256:25da7ea03226c7db6269568b0af0d1777dde895720cd0f3bcdf0a4e6b5ad96f4`);
 - [x] run migrations against a production-like copy and record duration (`814 ms` total container startup + forward migration `20260825T120000Z`);
-- [ ] confirm the target pilot environment database is not ahead of the candidate binary;
-- [ ] confirm encryption-key continuity for scanner evidence in target pilot environment;
+- [x] confirm the target pilot environment database is not ahead of the candidate binary (`probod_malaysia_pilot` verified at `20260825T120000Z`, `0` rows ahead);
+- [x] confirm encryption-key continuity for scanner evidence in target pilot environment (verified `encrypted_evidence` ciphertext at rest in `probod_malaysia_pilot` and lossless decryption across container restart with `0` cipher errors);
 - [x] do not remove or edit an already applied migration; and
 - [x] verify SPDP/external evidence does not contain secrets in logs or release
       artifacts.
@@ -271,4 +271,5 @@ operational limitation, not evidence that no deadlines are approaching.
 
 - [MVP scope](./malaysia-pdpa-mvp.md)
 - [Remaining compliance gap audit](./malaysia-pdpa-compliance-gap-audit.md)
+- [Pilot known limitations, interim controls, and pre-flight runbook](./malaysia-pdpa-pilot-known-limitations.md)
 - [Independent fork sync strategy](./malaysia-pdpa-fork-sync-strategy.md)
