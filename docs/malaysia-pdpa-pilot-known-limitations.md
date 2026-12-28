@@ -121,11 +121,17 @@ During the attended pilot, monitor:
 - **Evidence & audit continuity**: append-only `malaysia_pdpa_breach_status_histories` growth matching incident status transitions, and zero `cipher: message authentication failed` decryption errors on scanner findings.
 - **No unexpected external egress**: confirm `probod` makes zero outbound connections to `pdp.gov.my` / `spdp.pdp.gov.my` and emits zero automated regulator or data-subject breach notification emails.
 
-### 4.3 Verified local non-production pilot environment baseline (2026-12-29)
+### 4.3 Verified local non-production pilot environment baseline & official release ledger (2026-12-29)
 
+- **Official green pilot release ID**: `20261229.1`
+- **Workflow run URL**: <https://github.com/HuLu338/probo/actions/runs/52340541926> (all 3 jobs green, including pre-publish and post-publish `Private` GHCR visibility gates)
+- **Released `main` commit SHA**: `be2808492c46d3a6cb3df3bfffcc4b71a718b0a3`
+- **Linux AMD64 archive & checksum**: `probod_internal-pilot_20261229.1_Linux_x86_64.tar.gz` (`sha256:1667f1465e7e062652b3a12b339f3c57ea14db18e12bb342033bd78e5ced7bc8`, `gh attestation verify` passed)
+- **Private GHCR immutable image digest**: `ghcr.io/hulu338/probo-malaysia-pdpa@sha256:d83135f834ff2a6c9eaea57a24e0beac061dad00a1ee5fd723408ec449c3c9d0` (tags `pilot-20261229.1` and `sha-be2808492c46d3a6cb3df3bfffcc4b71a718b0a3`, visibility `private`, Trivy SARIF `0` findings, SPDX SBOM + GitHub provenance/SBOM attestations published)
+- **Preceding rollback digest**: `ghcr.io/hulu338/probo-malaysia-pdpa@sha256:b8c3c7a32734b8dd214f54d355ae6d91f15ff8a36461d0f7a050b253cc2d51cf`
 - **Target database**: `probod_malaysia_pilot` (pre-deploy backup `sha256:25da7ea03226c7db6269568b0af0d1777dde895720cd0f3bcdf0a4e6b5ad96f4`; highest schema version `20260825T120000Z`, `0` migrations ahead of binary; `0` unreviewed historical breach rows).
-- **Deployed container**: `probod-malaysia-pdpa-pilot` (`http://localhost:8080`, metrics `http://127.0.0.1:18081/metrics`) running immutable digest `ghcr.io/hulu338/probo-malaysia-pdpa@sha256:b8c3c7a32734b8dd214f54d355ae6d91f15ff8a36461d0f7a050b253cc2d51cf`.
-- **Encryption-key & runtime monitoring check**: verified `encrypted_evidence` ciphertext at rest in `public.malaysia_pdpa_scanner_findings` (`pilot-smoke:tls-8443`), lossless GraphQL readback after container restart under identical `PROBOD_ENCRYPTION_KEY`, Prometheus `/metrics` HTTP `200` (146 lines), and `0` `ERROR` lines in structured JSON container logs.
+- **Deployed container**: `probod-malaysia-pdpa-pilot` (`http://localhost:8080`, metrics `http://127.0.0.1:18081/metrics`) upgraded to `version: pilot-20261229.1-be2808492c46`.
+- **Encryption-key & runtime monitoring check**: verified `encrypted_evidence` ciphertext at rest in `public.malaysia_pdpa_scanner_findings` (`pilot-smoke:tls-8443`), lossless GraphQL readback after upgrading to `20261229.1` under identical `PROBOD_ENCRYPTION_KEY`, Console SPA HTTP `200`, unauthenticated GraphQL HTTP `401`, Prometheus `/metrics` HTTP `200` (146 lines), and `0` `ERROR` lines in structured JSON container logs.
 
 ---
 

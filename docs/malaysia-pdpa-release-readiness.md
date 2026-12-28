@@ -2,18 +2,21 @@
 
 ## Snapshot
 
-- Prepared: 2026-08-25 (final local, CI, and digest smoke verification completed: 2026-12-23)
+- Prepared: 2026-08-25 (Stage 1 attended internal pilot released and verified: 2026-12-29)
 - Merged PRs on `HuLu338/probo:main`: PR #14 (`f5db1efe0`), PR #15 (`3530725d9`),
-  PR #16 (`21bc118dd`), and PR #17 (`3e309932de75a67cbb6d5fd4f2ff1b167ba7b9fa`)
+  PR #16 (`21bc118dd`), PR #17 (`3e309932d`), PR #18 (`4a35f0174`), PR #19
+  (`2b18d6338`), and PR #20 (`be2808492c46d3a6cb3df3bfffcc4b71a718b0a3`)
+- Released internal pilot: `20261229.1` (<https://github.com/HuLu338/probo/actions/runs/52340541926>),
+  private image `ghcr.io/hulu338/probo-malaysia-pdpa@sha256:d83135f834ff2a6c9eaea57a24e0beac061dad00a1ee5fd723408ec449c3c9d0`,
+  archive `sha256:1667f1465e7e062652b3a12b339f3c57ea14db18e12bb342033bd78e5ced7bc8`
 - Candidate branch: `main` (`HuLu338/probo`)
 - Candidate state: all local Go (Go `1.26.12`), Console/MCP E2E, isolated
-  migration, Browser UI, 0-CVE Trivy image scan, GitHub attestation, backup/restore,
-  and immutable-digest deployment smoke gates passed
+  migration, Browser UI, 0-CVE Trivy image scan, GitHub attestation, private GHCR
+  visibility, backup/restore, encryption-key continuity, and immutable-digest
+  pilot deployment gates passed
 - Malaysia UI acceptance: passed across DPO overdue states and all 5 breach
   phased-information / confirmation / closure / RBAC / tenant-isolation checks
-- Release decision: **Conditional Go for an attended internal pilot only** (pending
-  one-time GitHub Web UI switch of `ghcr.io/hulu338/probo-malaysia-pdpa` to
-  `Private` + fresh `YYYYMMDD.N` dispatch on `main`, plus named compliance sign-offs)
+- Release decision: **Go — Stage 1 Attended Internal Pilot Released (`20261229.1`, five-party sign-off approved by Gong Bingyan)**
 
 The P0 phased-information defect and P1 confirmation/closure defect are fixed
 in this candidate. Create inputs in Console GraphQL and MCP remain backward
@@ -154,9 +157,10 @@ approval. See the [internal pilot runbook](./malaysia-pdpa-internal-pilot-releas
       signature/attestation before publishing.
 - [x] Validate the workflow syntax locally with `actionlint`.
 - [x] After merge, execute the manual workflow on `main`; do not use a
-      production tag as a workflow test (`20261222.4` built, scanned with 0 CVEs,
-      and attested; switch GHCR package visibility to `Private` in GitHub UI and
-      re-dispatch a fresh `YYYYMMDD.N` on `main` to pass the final visibility gate).
+      production tag as a workflow test (`20261229.1` passed all 3 jobs green on
+      run `52340541926`, publishing private
+      `ghcr.io/hulu338/probo-malaysia-pdpa@sha256:d83135f834ff2a6c9eaea57a24e0beac061dad00a1ee5fd723408ec449c3c9d0`
+      with `0` Trivy findings and verified GitHub attestations).
 
 ### 3. Version and release record
 
