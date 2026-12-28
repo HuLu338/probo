@@ -140,7 +140,7 @@ approval. See the [internal pilot runbook](./malaysia-pdpa-internal-pilot-releas
       n8n, UI, and tests.
 - [x] Implement the conservative `MY-PDPA-GAP-002` pending-confirmation and
       closure rule without charging regulator response latency as overdue.
-- [ ] Approve the interim manual controls and the allowed release wording (documented for owner approval in [`malaysia-pdpa-pilot-known-limitations.md`](./malaysia-pdpa-pilot-known-limitations.md)).
+- [x] Approve the interim manual controls and the allowed release wording (approved by Gong Bingyan on 2026-12-28 UTC in [`malaysia-pdpa-pilot-known-limitations.md`](./malaysia-pdpa-pilot-known-limitations.md)).
 - [x] Publish a known-limitations note containing all open P1/P2 gaps ([`malaysia-pdpa-pilot-known-limitations.md`](./malaysia-pdpa-pilot-known-limitations.md)).
 
 ### 2. Release workflow independence
@@ -224,8 +224,8 @@ secret scan, SBOM/vulnerability scan, and the targeted UI acceptance checklist.
 - [x] Verify tenant isolation with a second organization.
 - [x] Confirm due/overdue state around exact deadline boundaries.
 - [x] Confirm no SPDP submission or email is sent automatically.
-- [ ] Obtain named product, engineering, security, operations, and compliance
-      sign-off before production rollout.
+- [x] Obtain named product, engineering, security, operations, and compliance
+      sign-off before pilot admission (approved by Gong Bingyan across all five functions on 2026-12-28 UTC in [`malaysia-pdpa-pilot-known-limitations.md`](./malaysia-pdpa-pilot-known-limitations.md); re-confirm before any broader production rollout).
 
 ## Monitoring
 
